@@ -727,11 +727,11 @@ class BotSession {
                         if (type === 'pollCreationMessageV3' || type === 'pollCreationMessage') return; // Ignore poll creation messages
                         
                         let selectedOption = null;
+                        let pollId = null;
                         if (type === 'pollUpdateMessage') {
                             const pollUpdate = messageContent.pollUpdateMessage;
                             if (pollUpdate && pollUpdate.vote) {
-                                const encryptedVote = pollUpdate.vote;
-                                // Baileys provides decrypted poll updates in msg.message.pollUpdateMessage
+                                pollId = pollUpdate.pollCreationMessageKey?.id;
                                 const decrypted = await this.sock.decryptPollVote(msg);
                                 if (decrypted && decrypted.selectedOptions && decrypted.selectedOptions.length > 0) {
                                     selectedOption = decrypted.selectedOptions[0];
@@ -815,13 +815,61 @@ class BotSession {
                         }
 
                         // Handle Poll Responses
-                        if (selectedOption && this.activePolls[from]) {
-                            const catKey = selectedOption.split(' ')[0];
-                            if (MENU_CATEGORIES[catKey]) {
-                                const catText = buildCategoryList(catKey, this);
-                                await this.sock.sendMessage(from, { text: catText }, { quoted: msg });
-                                delete this.activePolls[from];
-                                return;
+                        if (selectedOption && pollId) {
+                            const pollData = this.activePolls[pollId];
+                            
+                            if (pollData) {
+                                // Handle Menu Poll
+                                if (pollData.type === 'menu') {
+                                    const catKey = selectedOption.split(' ')[0];
+                                    if (MENU_CATEGORIES[catKey]) {
+                                        const catText = buildCategoryList(catKey, this);
+                                        await this.sock.sendMessage(from, { text: catText }, { quoted: msg });
+                                        delete this.activePolls[pollId];
+                                        return;
+                                    }
+                                }
+                                
+                                // Handle Ping Poll
+                                if (pollData.type === 'ping') {
+                                    if (selectedOption === '📡 Run Live Ping') {
+                                        await this.sock.sendMessage(from, { react: { text: '⚡', key: msg.key } }).catch(()=>{});
+                                        
+                                        const start = Date.now();
+                                        const sent = await this.sock.sendMessage(from, { text: '🔄 *Calculating real latency...*' });
+                                        const latency = Date.now() - start;
+                                        
+                                        const hostStr = isKatabump ? 'Katabump (Node 26)' : (isRender ? 'Render (Node 20)' : 'Local');
+                                        const pingUI = `╔═══════════════════════════════════════╗
+║  ░▒▓█ ⚡ 𝗟𝗜𝗩𝗘 𝗣𝗜𝗡𝗚 𝗥𝗘𝗖𝗢𝗥𝗗 █▓▒░
+╚═══════════════════════════════════════╝
+
+┏━〔 📡 𝗡𝗘𝗧𝗪𝗢𝗥𝗞 𝗦𝗧𝗔𝗧𝗦 〕━━━━━━━━
+┃  ├ 📶 Latency   : *${latency} ms* 🚀
+┃  ├ 🌐 Server    : *${hostStr}*
+┃  ├ 📦 Node.js   : *${process.version}*
+┃  ├ ♾️ Uptime    : *${formatUptime(Math.floor(process.uptime()))}*
+┃  └ 🟢 Status    : *Infinite Active*
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ _Connection is stable and secure._`;
+                                        await this.sock.sendMessage(from, { text: pingUI, edit: sent.key });
+                                        delete this.activePolls[pollId];
+                                        return;
+                                    }
+                                }
+                                
+                                // Handle Owner Poll
+                                if (pollData.type === 'owner') {
+                                    if (selectedOption === '📱 Phone Numbers') {
+                                        await this.safeReply(from, msg, { text: `👑 *OWNER NUMBERS* 👑\n\n1️⃣ +27 75 265 8738 🇿🇦\n2️⃣ +263 78 054 0231 🇿🇼\n3️⃣ +263 71 479 9483 🇿🇼 (Backup)\n4️⃣ +263 72 003 3054 🇿🇼 (New)\n\n_Tap to copy & chat._` });
+                                    } else if (selectedOption === '📧 Email Addresses') {
+                                        await this.safeReply(from, msg, { text: `👑 *OWNER EMAILS* 👑\n\n📩 blackn1te.trihat@gmail.com\n📩 blackn1te.incisive.trihat@gmail.com\n📩 blackn1te@protonmail.com\n📩 blackn1te.trihathacker@gmail.com\n\n_Send an email for business inquiries._` });
+                                    } else if (selectedOption === '🌐 Official Website') {
+                                        await this.safeReply(from, msg, { text: `👑 *OFFICIAL WEBSITE* 👑\n\n🔗 https://blackn1te-nxs-1.onrender.com\n\n_Visit for updates, tools, and premium access._` });
+                                    }
+                                    delete this.activePolls[pollId];
+                                    return;
+                                }
                             }
                         }
 
@@ -896,18 +944,23 @@ class BotSession {
                                                 });
                                                 
                                                 // Track the poll so we can reply when they select
-                                                this.activePolls[from] = pollMessage.key.id;
+                                                this.activePolls[pollMessage.key.id] = { type: 'menu' };
                                                 this.sendLog('Menu & Poll sent ✅', 'success');
                                             } catch (e) { this.sendLog('Menu error: ' + e.message, 'error'); }
                                             break;
                                         }
 
                                         case 'ping': {
-                                            const start = Date.now();
-                                            const sent = await this.sock.sendMessage(from, { text: '⚡ *Pinging...*' });
-                                            const latency = Date.now() - start;
-                                            const hostStr = isKatabump ? 'Katabump (Node 26)' : (isRender ? 'Render (Node 20)' : 'Local');
-                                            await this.sock.sendMessage(from, { text: `🚀 *LIVE PING RECORD*\n\n⚡ Latency: *${latency} ms*\n🌐 Server: *${hostStr}*\n📦 Node: *${process.version}*\n♾️ Uptime: *${formatUptime(Math.floor(process.uptime()))}*\n♾️ Status: *Infinite Active*`, edit: sent.key });
+                                            const pollMessage = await this.sock.sendMessage(from, {
+                                                poll: {
+                                                    name: "⚡ 𝗟𝗜𝗩𝗘 𝗣𝗜𝗡𝗚 𝗧𝗘𝗦𝗧\n\n_Tap below to measure bot latency:_",
+                                                    values: [
+                                                        "📡 Run Live Ping"
+                                                    ],
+                                                    selectableCount: 1
+                                                }
+                                            });
+                                            this.activePolls[pollMessage.key.id] = { type: 'ping' };
                                             break;
                                         }
 
@@ -918,10 +971,23 @@ class BotSession {
 
                                         case 'owner': {
                                             try {
-                                                await this.sock.sendMessage(from, { 
+                                                const pollMessage = await this.sock.sendMessage(from, { 
                                                     image: { url: './owner_image.jpg' }, 
-                                                    caption: `👑 *OWNER & CONTACT INFO* 👑\n\n👤 *Name:* BL@CKN1TE\n🎩 *Alias:* The Incisive Tri-Hat Hacker\n\n📱 *NUMBERS:*\n1️⃣ +27 75 265 8738 🇿🇦\n2️⃣ +263 78 054 0231 🇿🇼\n3️⃣ +263 71 479 9483 🇿🇼 (Backup)\n4️⃣ +263 72 003 3054 🇿🇼 (New)\n\n📧 *EMAILS:*\n📩 blackn1te.trihat@gmail.com\n📩 blackn1te.incisive.trihat@gmail.com\n📩 blackn1te@protonmail.com\n\n🌐 *Site:* blackn1te-nxs-1.onrender.com\n\n_Do not spam the owner._` 
+                                                    caption: `👑 *OWNER & CONTACT INFO* 👑\n\n👤 *Name:* BL@CKN1TE\n🎩 *Alias:* The Incisive Tri-Hat Hacker\n\n_Select a category below to view details._` 
                                                 });
+                                                await delay(1000);
+                                                const contactPoll = await this.sock.sendMessage(from, {
+                                                    poll: {
+                                                        name: "📞 How would you like to contact the owner?",
+                                                        values: [
+                                                            "📱 Phone Numbers",
+                                                            "📧 Email Addresses",
+                                                            "🌐 Official Website"
+                                                        ],
+                                                        selectableCount: 1
+                                                    }
+                                                });
+                                                this.activePolls[contactPoll.key.id] = { type: 'owner' };
                                             } catch (e) {
                                                 await this.safeReply(from, msg, { text: '👑 *Owner:* BL@CKN1TE\n📱 *Numbers:* +27 75 265 8738 / +263 78 054 0231 / +263 71 479 9483 / +263 72 003 3054\n📧 *Emails:* blackn1te.trihat@gmail.com, blackn1te.incisive.trihat@gmail.com, blackn1te@protonmail.com' });
                                             }
