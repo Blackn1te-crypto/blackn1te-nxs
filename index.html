@@ -743,6 +743,7 @@
             pairResult.style.display = 'none';
             pairResult.innerHTML = '';
 
+            // Emit the request to server.js (Real Baileys integration)
             socket.emit('pair-request', { userId: name, number: num });
             showToast('Requesting real pairing code...', 'info');
         });
