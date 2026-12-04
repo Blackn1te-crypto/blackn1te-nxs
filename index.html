@@ -129,6 +129,36 @@
         .panel-header h5 { font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase; flex: 1; }
         .panel-body { padding: 20px; }
 
+        /* SERVER SELECTION GRID */
+        .server-grid-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 10px; background: var(--input-bg); border-radius: 12px; border: 1px solid var(--border); margin-bottom: 15px; transition: 0.25s; }
+        .server-grid-header:hover { border-color: var(--primary); }
+        .server-grid-header .left { display: flex; align-items: center; gap: 12px; }
+        .server-grid-header .left i { font-size: 1.2rem; color: var(--accent); }
+        .server-grid-header h4 { font-family: 'Orbitron', sans-serif; font-size: 0.9rem; color: var(--text); margin-bottom: 2px; }
+        .server-grid-header p { font-size: 0.65rem; color: var(--muted); }
+        .server-grid-header .right { display: flex; align-items: center; gap: 10px; color: var(--primary); font-size: 0.75rem; font-weight: bold; }
+        .server-grid-header .right i { transition: transform 0.3s ease; }
+        
+        .server-grid-container { overflow: hidden; max-height: 0; transition: max-height 0.4s ease-out; }
+        .server-grid-container.open { max-height: 800px; }
+        .server-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; padding: 5px; }
+        
+        .server-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; cursor: pointer; transition: 0.25s; display: flex; flex-direction: column; gap: 8px; }
+        .server-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .server-card.active { border-color: var(--primary); background: rgba(0, 255, 157, 0.05); box-shadow: 0 0 15px rgba(0, 255, 157, 0.15); }
+        .server-top { display: flex; justify-content: space-between; align-items: center; }
+        .server-top i { color: var(--accent); }
+        .server-status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 8px var(--primary); }
+        .server-status-dot.offline { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+        .server-name { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.8rem; color: var(--text); }
+        .server-stats { display: flex; justify-content: space-between; align-items: flex-end; }
+        .server-stats span { font-size: 0.65rem; color: var(--muted); }
+        .signal-bars { display: flex; gap: 2px; align-items: flex-end; height: 12px; }
+        .signal-bars span { width: 3px; background: var(--primary); border-radius: 1px; }
+        .signal-bars span:nth-child(1) { height: 4px; }
+        .signal-bars span:nth-child(2) { height: 8px; }
+        .signal-bars span:nth-child(3) { height: 12px; }
+
         /* SLIDING STEPS */
         .steps-container { display: flex; justify-content: space-between; margin-bottom: 25px; position: relative; padding: 0 20px; }
         .steps-container::before { content: ''; position: absolute; top: 15px; left: 20px; right: 20px; height: 2px; background: var(--border); z-index: 1; }
@@ -484,9 +514,7 @@
 
     <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
     <script>
-        // ============================================================
         // THEME ENGINE
-        // ============================================================
         const THEME_KEY = 'nexusTheme';
         let currentTheme = localStorage.getItem(THEME_KEY) || 'dark';
 
@@ -513,9 +541,7 @@
             if (currentTheme === 'system') applyTheme('system');
         });
 
-        // ============================================================
         // STEP NAVIGATION
-        // ============================================================
         function goToStep(step) {
             document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.step-indicator').forEach(el => {
@@ -531,9 +557,7 @@
             }
         }
 
-        // ============================================================
         // NAME SUGGESTER POLL
-        // ============================================================
         const CYBERPUNK_NAMES = [
             'NEXUS-R1D3R', 'GH0ST-PR0T0C0L', 'BL@CKN1TE-7X', 'N30N-D3M0N',
             'CYB3R-SH4D0W', 'V01D-W4LK3R', 'H4CK3R-N0D3', 'QU4NTUM-F0X',
@@ -583,9 +607,7 @@
             goToStep(2);
         });
 
-        // ============================================================
         // SOCKET & PAIRING
-        // ============================================================
         const socket = io({ transports: ['websocket', 'polling'] });
 
         document.getElementById('pairBtn').addEventListener('click', () => {
@@ -626,9 +648,7 @@
             showToast('Code generated successfully', 'success');
         });
 
-        // ============================================================
         // DRAWER LOGIC
-        // ============================================================
         function toggleDrawer() {
             document.getElementById('sideDrawer').classList.toggle('open');
             document.getElementById('drawerOverlay').classList.toggle('open');
@@ -650,9 +670,7 @@
             });
         });
 
-        // ============================================================
         // SETTINGS MODAL (THEME FIXED)
-        // ============================================================
         function openSettings() {
             const html = `
                 <h3 style="color:var(--primary); margin-bottom:15px;">⚙️ Settings & Theme</h3>
@@ -690,9 +708,7 @@
 
         function closeNexusModal() { document.getElementById('nexusModal').classList.remove('open'); }
 
-        // ============================================================
         // LIVE SESSIONS (CLEANED UP)
-        // ============================================================
         async function openLiveSessions() {
             document.getElementById('nexusModalTitle').innerText = '📡 LIVE SESSIONS';
             document.getElementById('nexusModalBody').innerHTML = `
@@ -762,9 +778,7 @@
             });
         }
 
-        // ============================================================
         // EXPORT / IMPORT REAL FALLBACK
-        // ============================================================
         document.getElementById('exportSessionBtn').addEventListener('click', async () => {
             showToast('Exporting session...', 'info');
             try {
