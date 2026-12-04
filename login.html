@@ -45,7 +45,12 @@
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
-        html, body { min-height: 100vh; overflow: hidden; }
+        /* FIX: Allow vertical scrolling if content overflows */
+        html, body { 
+            min-height: 100vh; 
+            overflow-y: auto; 
+            overflow-x: hidden; 
+        }
 
         body {
             background: var(--bg);
@@ -56,6 +61,7 @@
             justify-content: center;
             position: relative;
             transition: background 0.3s ease, color 0.3s ease;
+            padding: 20px;
         }
 
         /* ===== BACKGROUND ===== */
@@ -164,7 +170,7 @@
             z-index: 10;
             width: 100%;
             max-width: 480px;
-            padding: 20px;
+            margin: auto; /* Ensures it centers and allows scrolling if needed */
         }
 
         .login-card {
@@ -431,7 +437,7 @@
         }
 
         /* ============================================================ */
-        /* NEW: PROFESSIONAL STATUS FOOTER (Under Remember Me)          */
+        /* PROFESSIONAL STATUS FOOTER (Under Remember Me)               */
         /* ============================================================ */
         .status-footer {
             display: flex;
@@ -705,7 +711,7 @@
                     </span>
                 </div>
 
-                <!-- NEW PROFESSIONAL STATUS FOOTER -->
+                <!-- PROFESSIONAL STATUS FOOTER -->
                 <div class="status-footer">
                     <div class="status-item">
                         <i class="fas fa-shield-alt"></i> <span>PROTOCOL</span> <span class="val green">AES-256</span>
@@ -758,11 +764,11 @@
                                 <div style="font-size:0.7rem;color:var(--muted);">Primary contact</div>
                             </div>
                         </a>
-                        <a href="https://wa.me/263714799483?text=Hello%20BL@CKN1TE,%20I%20need%20help%20with%20my%20account!" target="_blank">
+                        <a href="https://wa.me/263720033054?text=Hello%20BL@CKN1TE,%20I%20need%20help%20with%20my%20account!" target="_blank">
                             <i class="fab fa-whatsapp"></i>
                             <div>
-                                <div class="num">+263 714 799 483</div>
-                                <div style="font-size:0.7rem;color:var(--muted);">Alternate contact</div>
+                                <div class="num">+263 72 003 3054</div>
+                                <div style="font-size:0.7rem;color:var(--muted);">New contact</div>
                             </div>
                         </a>
                     </div>
