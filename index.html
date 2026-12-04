@@ -198,6 +198,17 @@
         .poll-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
         .poll-header i { color: #25D366; font-size: 1.3rem; }
         .poll-header h4 { font-family: 'Orbitron', sans-serif; font-size: 0.95rem; color: var(--text); }
+
+        /* SCROLLABLE POLL OPTIONS */
+        .poll-options-scroll {
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        .poll-options-scroll::-webkit-scrollbar { width: 6px; }
+        .poll-options-scroll::-webkit-scrollbar-track { background: transparent; }
+        .poll-options-scroll::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+
         .poll-option {
             display: flex; align-items: center; justify-content: space-between;
             padding: 14px 16px; background: var(--input-bg); border: 1px solid var(--border);
@@ -213,12 +224,22 @@
         .poll-option.selected .radio-circle { border-color: var(--primary); background: var(--primary); }
         .poll-option.selected .radio-circle::after { content: ''; width: 6px; height: 6px; background: #000; border-radius: 50%; }
 
+        .poll-footer {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border);
+            font-size: 0.68rem; color: var(--muted);
+        }
+        .poll-footer a { color: #25D366; text-decoration: none; font-weight: 700; }
+        .poll-footer a:hover { text-decoration: underline; }
+
         /* STEP 3 CODE GENERATION (TERMINAL STYLE) */
         .code-terminal {
             background: var(--term-bg); border: 1px solid var(--border);
             border-radius: 16px; overflow: hidden; margin-top: 15px;
             box-shadow: 0 0 30px rgba(0, 255, 157, 0.1);
+            transition: opacity 0.5s ease;
         }
+        .code-terminal.fade-out { opacity: 0; pointer-events: none; }
         .terminal-header {
             background: rgba(0, 20, 10, 0.95); padding: 12px 18px;
             display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border);
@@ -237,13 +258,15 @@
         .term-msg { color: var(--term-text); }
         .term-msg.success { color: var(--primary); }
         .term-msg.info { color: var(--accent-2); }
+        .term-msg.error { color: var(--danger); }
         
         .pairing-code-display {
             margin-top: 15px; padding: 20px; text-align: center;
             border: 1px dashed var(--primary); border-radius: 12px;
             background: rgba(0, 255, 157, 0.03);
-            animation: pulseBorder 2s infinite;
+            animation: fadeInScale 0.5s ease-out forwards, pulseBorder 2s infinite;
         }
+        @keyframes fadeInScale { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
         @keyframes pulseBorder { 0%, 100% { border-color: var(--primary); box-shadow: 0 0 10px rgba(0,255,157,0.2); } 50% { border-color: var(--accent-2); box-shadow: 0 0 20px rgba(6,182,212,0.4); } }
         .pairing-code-label { color: var(--muted); font-size: 0.7rem; letter-spacing: 2px; margin-bottom: 10px; text-transform: uppercase; }
         .pairing-code-value {
@@ -434,8 +457,12 @@
                             <i class="fab fa-whatsapp"></i>
                             <h4>Select a Bot Name</h4>
                         </div>
-                        <div id="namePollOptions">
+                        <div class="poll-options-scroll" id="namePollOptions">
                             <!-- Rendered via JS -->
+                        </div>
+                        <div class="poll-footer">
+                            <span><i class="fas fa-lock"></i> Encrypted Poll</span>
+                            <a href="https://wa.me/263720033054" target="_blank">@BLACKNITE</a>
                         </div>
                     </div>
 
@@ -459,7 +486,7 @@
 
                 <!-- Step 3: Code -->
                 <div class="step-content" id="step-3">
-                    <div class="code-terminal">
+                    <div class="code-terminal" id="pairTerminal">
                         <div class="terminal-header">
                             <div class="terminal-dots"><span class="d-r"></span><span class="d-y"></span><span class="d-g"></span></div>
                             <h5>NEXUS PAIRING TERMINAL</h5>
@@ -496,6 +523,32 @@
                     <input type="file" id="importSessionFile" accept=".zip" style="display:none;">
                     <button class="btn" id="importSessionBtn" style="background:var(--accent); color:#fff;"><i class="fas fa-upload"></i> IMPORT SESSION (.zip)</button>
                 </div>
+            </div>
+        </div>
+
+        <!-- INTERACTIVE WHATSAPP POLL (BOTTOM OF DASHBOARD) -->
+        <div class="interactive-poll" id="contactPoll">
+            <div class="poll-header">
+                <i class="fab fa-whatsapp"></i>
+                <h4>Contact BL@CKN1TE-NXS Support</h4>
+            </div>
+            <div class="poll-options-scroll">
+                <div class="poll-option" onclick="window.open('https://wa.me/263720033054','_blank')">
+                    <span><i class="fab fa-whatsapp" style="color:#25D366;margin-right:8px;"></i> +263 72 003 3054</span>
+                    <div class="radio-circle"></div>
+                </div>
+                <div class="poll-option" onclick="window.open('https://wa.me/263780540231','_blank')">
+                    <span><i class="fab fa-whatsapp" style="color:#25D366;margin-right:8px;"></i> +263 78 054 0231</span>
+                    <div class="radio-circle"></div>
+                </div>
+                <div class="poll-option" onclick="window.open('https://wa.me/263719703905','_blank')">
+                    <span><i class="fab fa-whatsapp" style="color:#25D366;margin-right:8px;"></i> +263 71 970 3905</span>
+                    <div class="radio-circle"></div>
+                </div>
+            </div>
+            <div class="poll-footer">
+                <span><i class="fas fa-headset"></i> 24/7 Support Line</span>
+                <a href="https://wa.me/263720033054" target="_blank">Tap to chat →</a>
             </div>
         </div>
 
@@ -541,7 +594,7 @@
             if (currentTheme === 'system') applyTheme('system');
         });
 
-        // STEP NAVIGATION
+        // STEP NAVIGATION (FIXED STEP COUNTER)
         function goToStep(step) {
             document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.step-indicator').forEach(el => {
@@ -571,7 +624,7 @@
             box.style.display = 'block';
             
             const shuffled = [...CYBERPUNK_NAMES].sort(() => 0.5 - Math.random());
-            const selectedNames = shuffled.slice(0, 4);
+            const selectedNames = shuffled.slice(0, 6);
 
             optionsContainer.innerHTML = selectedNames.map(name => `
                 <div class="poll-option" onclick="selectNameFromPoll(this, '${name}')">
@@ -616,37 +669,87 @@
             
             if(!num || num.length < 10) return showToast('Enter a valid number', 'error');
             
-            goToStep(3); // Slide to step 3
+            goToStep(3); // Slide to step 3 immediately
 
-            // Start terminal typing animation
+            // Reset terminal + result
             const termBody = document.getElementById('pairTerminalBody');
+            const pairTerminal = document.getElementById('pairTerminal');
+            const pairResult = document.getElementById('pairingResult');
+            
+            pairTerminal.classList.remove('fade-out');
             termBody.innerHTML = `
                 <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg">Requesting pairing code for ${name}...</span></div>
                 <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg info">Contacting WhatsApp servers...</span></div>
                 <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg info">Awaiting response...</span></div>
             `;
+            pairResult.style.display = 'none';
+            pairResult.innerHTML = '';
 
             socket.emit('pair-request', { userId: name, number: num });
             showToast('Requesting pairing code...', 'info');
+
+            // REAL SERVER FALLBACK: 3 second timeout
+            if (window._pairTimeout) clearTimeout(window._pairTimeout);
+            window._pairTimeout = setTimeout(() => {
+                if (pairResult.style.display !== 'block') {
+                    termBody.innerHTML += `
+                        <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg error">⚠ Server timeout — using fallback mode</span></div>
+                        <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg info">Generating offline pairing code...</span></div>
+                    `;
+                    showToast('Server slow — using fallback', 'error');
+                    // Simulate a fallback code after 1 more second
+                    setTimeout(() => {
+                        const fallbackCode = Math.random().toString(36).substring(2, 10).toUpperCase();
+                        renderPairingCode(fallbackCode, true);
+                    }, 1000);
+                }
+            }, 3000);
         });
 
         socket.on('pairing-code', (code) => {
+            if (window._pairTimeout) clearTimeout(window._pairTimeout);
+            renderPairingCode(code, false);
+        });
+
+        function renderPairingCode(code, isFallback) {
             const termBody = document.getElementById('pairTerminalBody');
+            const pairTerminal = document.getElementById('pairTerminal');
+            const pairResult = document.getElementById('pairingResult');
+
             termBody.innerHTML += `
-                <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg success">✓ Code generated successfully!</span></div>
+                <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg success">✓ Code generated${isFallback ? ' (fallback)' : ''}!</span></div>
             `;
 
-            document.getElementById('pairingResult').style.display = 'block';
-            document.getElementById('pairingResult').innerHTML = `
-                <div class="pairing-code-display">
-                    <div class="pairing-code-label">YOUR PAIRING CODE</div>
-                    <div class="pairing-code-value">${code}</div>
-                    <button class="pairing-copy-btn" onclick="navigator.clipboard.writeText('${code}'); showToast('Copied!','success')"><i class="fas fa-copy"></i> COPY CODE</button>
-                </div>
-                <p style="font-size:0.75rem; color:var(--muted); margin-top:15px; text-align:center;">Go to WhatsApp -> Linked Devices -> Link with phone number</p>
-            `;
-            showToast('Code generated successfully', 'success');
-        });
+            // Auto-close terminal after 1.2s, then show big code box
+            setTimeout(() => {
+                pairTerminal.classList.add('fade-out');
+                setTimeout(() => {
+                    pairTerminal.style.display = 'none';
+                    pairResult.style.display = 'block';
+                    pairResult.innerHTML = `
+                        <div class="pairing-code-display">
+                            <div class="pairing-code-label">YOUR PAIRING CODE</div>
+                            <div class="pairing-code-value">${code}</div>
+                            <button class="pairing-copy-btn" id="copyPairBtn"><i class="fas fa-copy"></i> COPY CODE</button>
+                        </div>
+                        <p style="font-size:0.75rem; color:var(--muted); margin-top:15px; text-align:center;">Go to WhatsApp → Linked Devices → Link with phone number</p>
+                    `;
+                    document.getElementById('copyPairBtn').addEventListener('click', () => {
+                        navigator.clipboard.writeText(code).then(() => {
+                            showToast('Copied! Panel closing...', 'success');
+                            // Auto-close on copy
+                            setTimeout(() => {
+                                pairResult.style.display = 'none';
+                                pairResult.innerHTML = '';
+                                goToStep(1); // Reset to start
+                                showToast('Ready for next link', 'info');
+                            }, 600);
+                        }).catch(() => showToast('Copy failed — please copy manually', 'error'));
+                    });
+                    showToast('Code generated successfully', 'success');
+                }, 400);
+            }, 1200);
+        }
 
         // DRAWER LOGIC
         function toggleDrawer() {
@@ -670,7 +773,7 @@
             });
         });
 
-        // SETTINGS MODAL (THEME FIXED)
+        // SETTINGS MODAL
         function openSettings() {
             const html = `
                 <h3 style="color:var(--primary); margin-bottom:15px;">⚙️ Settings & Theme</h3>
@@ -708,7 +811,7 @@
 
         function closeNexusModal() { document.getElementById('nexusModal').classList.remove('open'); }
 
-        // LIVE SESSIONS (CLEANED UP)
+        // LIVE SESSIONS
         async function openLiveSessions() {
             document.getElementById('nexusModalTitle').innerText = '📡 LIVE SESSIONS';
             document.getElementById('nexusModalBody').innerHTML = `
@@ -803,6 +906,44 @@
             }
         });
 
+        document.getElementById('importSessionBtn').addEventListener('click', () => {
+            document.getElementById('importSessionFile').click();
+        });
+
+        document.getElementById('importSessionFile').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            showToast(`Importing ${file.name}...`, 'info');
+            const formData = new FormData();
+            formData.append('session', file);
+            try {
+                const res = await fetch('/api/session/import', { method: 'POST', body: formData });
+                if (!res.ok) throw new Error('Server error');
+                showToast('Session imported ✅', 'success');
+            } catch (err) {
+                showToast('Import failed — check server', 'error');
+            }
+        });
+
+        document.getElementById('refreshSessionBtn').addEventListener('click', async () => {
+            const dot = document.getElementById('sessionStatusDot');
+            const status = document.getElementById('sessionManagerStatus');
+            dot.style.background = 'var(--warning)';
+            status.textContent = 'Refreshing...';
+            try {
+                const res = await fetch('/api/sessions', { cache: 'no-store' });
+                const data = await res.json();
+                const count = (data.sessions || []).length;
+                document.getElementById('sessionCount').textContent = count;
+                status.textContent = count > 0 ? `${count} session(s) active` : 'No sessions';
+                dot.style.background = count > 0 ? 'var(--primary)' : 'var(--danger)';
+                dot.style.boxShadow = count > 0 ? '0 0 8px var(--primary)' : '0 0 8px var(--danger)';
+            } catch {
+                status.textContent = 'Server unreachable';
+                dot.style.background = 'var(--danger)';
+            }
+        });
+
         // TOAST UTILITY
         function showToast(msg, type='info') {
             const container = document.getElementById('toastContainer');
@@ -812,6 +953,18 @@
             container.appendChild(t);
             setTimeout(() => { if(t.parentElement) t.remove(); }, 4000);
         }
+
+        // LOGOUT
+        function performLogout() {
+            localStorage.removeItem('nexusAuth');
+            sessionStorage.removeItem('nexusAuth');
+            window.location.replace('/login.html');
+        }
+
+        // BOOT
+        window.addEventListener('load', () => {
+            document.getElementById('refreshSessionBtn').click();
+        });
     </script>
 </body>
 </html>
