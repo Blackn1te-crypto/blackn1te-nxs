@@ -352,29 +352,8 @@ function getOfflineAutoReply(text) {
 }
 
 // ============================================================
-// 🎨 MASSIVE CYBERPUNK MENU & POLL SELECTION SYSTEM
+// 🎨 MASSIVE CYBERPUNK MENU
 // ============================================================
-const MENU_CATEGORIES = {
-    "1": { name: "⚙️ User Core", triggers: ['.read', '.ghost', '.autoreacts', '.ai', '.autotyping', '.autorespond', '.setprefix', '.ping', '.alive', '.owner', '.incisive-drop', '.blackn1te'] },
-    "2": { name: "🎬 Media Vault", triggers: ['.play', '.song', '.video', '.ytmp4', '.dl', '.tiktok', '.insta', '.facebook'] },
-    "3": { name: "🧠 AI & Synthesis", triggers: ['.image', '.tts', '.tts voice', '.character'] },
-    "4": { name: "🛠️ Utilities", triggers: ['.weather', '.qr', '.shorten', '.calc', '.joke', '.meme', '.freehosting'] },
-    "5": { name: "🛡️ Admin Protocols", triggers: ['.private', '.public', '.autoread', '.status', '.anticall', '.antidelete', '.antilink', '.antistatus', '.kickoffline'] },
-    "6": { name: "⚔️ Group Warfare", triggers: ['.hidetag', '.tagall', '.setname', '.kick', '.groupinfo', '.accept', '.hack'] },
-    "7": { name: "🌐 BL@CKN1TE HUB", triggers: ['.websites', '.trihat'] },
-    "8": { name: "👑 Owner Zone", triggers: ['.settings'] }
-};
-
-// Format matching your screenshot exactly
-function buildCategoryList(categoryKey, session) {
-    const cat = MENU_CATEGORIES[categoryKey];
-    const listItems = cat.triggers.map(t => `|⭐| ➤ ${t}`).join('\n');
-    
-    return `╭─────〔 ${cat.name.toUpperCase()} 〕─────⊷
-${listItems}
-╰───────────────────────────⊷`;
-}
-
 function buildBeautifulMenu(session, botData, customName) {
     const aiStatus = session.aiEnabled ? '🟢' : '🔴';
     const ghostStatus = session.readReceipts === false ? '🟢' : '🔴';
@@ -424,8 +403,107 @@ function buildBeautifulMenu(session, botData, customName) {
     const matrixBanner =
 `\n╔═══════════════════════════════════════╗
 ║  ░▒▓ ${toBold('COMMAND MATRIX')} ▓▒░
-║  ${toBold('Select a category below')}
+║  ${toBold('8 Sectors')} • ${toBold('70+ Commands')}
 ╚═══════════════════════════════════════╝`;
+
+    const sections = [];
+
+    sections.push(
+`\n┏━〔 ${toBold('⚙️ 01 · USER CORE')} 〕━━━━━━━━━━
+┃  ▸ ${toBold('.read')} <on|off|default>
+┃  ▸ ${toBold('.ghost')} <on|off>
+┃  ▸ ${toBold('.autoreacts')} <on|off>
+┃  ▸ ${toBold('.ai')} <key> <on|off|text>
+┃  ▸ ${toBold('.autotyping')} <on|off>
+┃  ▸ ${toBold('.autorespond')} <on|off>
+┃  ▸ ${toBold('.setprefix')} <symbol>
+┃  ▸ ${toBold('.ping')} — latency check
+┃  ▸ ${toBold('.alive')} — check status
+┃  ▸ ${toBold('.owner')} — contact & emails
+┃  ▸ ${toBold('.incisive-drop')} — premium
+┃  ▸ ${toBold('.blackn1te')} — premium
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
+    );
+
+    sections.push(
+`\n┏━〔 ${toBold('🎬 02 · MEDIA VAULT')} 〕━━━━━━━━
+┃  ▸ ${toBold('.play')} <song name>
+┃  ▸ ${toBold('.song')} <name|url>
+┃  ▸ ${toBold('.video')} <name|url>
+┃  ▸ ${toBold('.ytmp4')} <url>
+┃  ▸ ${toBold('.dl')} <direct url>
+┃  ▸ ${toBold('.tiktok')} <url>
+┃  ▸ ${toBold('.insta')} <url>
+┃  ▸ ${toBold('.facebook')} <url>
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
+    );
+
+    sections.push(
+`\n┏━〔 ${toBold('🧠 03 · AI & SYNTHESIS')} 〕━━━━━
+┃  ▸ ${toBold('.image')} <prompt>
+┃  ▸ ${toBold('.tts')} <text|lang>
+┃  ▸ ${toBold('.tts voice')} <text>
+┃  ▸ ${toBold('.character')} @mention
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
+    );
+
+    sections.push(
+`\n┏━〔 ${toBold('🛠️ 04 · UTILITIES')} 〕━━━━━━━━━
+┃  ▸ ${toBold('.weather')} <city>
+┃  ▸ ${toBold('.qr')} <text|url>
+┃  ▸ ${toBold('.shorten')} <url>
+┃  ▸ ${toBold('.calc')} <expression>
+┃  ▸ ${toBold('.joke')}
+┃  ▸ ${toBold('.meme')}
+┃  ▸ ${toBold('.freehosting')} — free host sites
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
+    );
+
+    sections.push(
+`\n┏━〔 ${toBold('🛡️ 05 · ADMIN PROTOCOLS')} 〕━━━
+┃  ▸ ${toBold('.private')} / ${toBold('.public')}
+┃  ▸ ${toBold('.autoread')} <on|off>
+┃  ▸ ${toBold('.status')} <on|off|like|seen>
+┃  ▸ ${toBold('.anticall')} <on|off>
+┃  ▸ ${toBold('.antidelete')} <on|off>
+┃  ▸ ${toBold('.antilink')} <on|off|kick>
+┃  ▸ ${toBold('.antistatus')} <on|off>
+┃  ▸ ${toBold('.kickoffline')} <on|off>
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
+    );
+
+    sections.push(
+`\n┏━〔 ${toBold('⚔️ 06 · GROUP WARFARE')} 〕━━━━
+┃  ▸ ${toBold('.hidetag')} <message>
+┃  ▸ ${toBold('.tagall')} <message>
+┃  ▸ ${toBold('.setname')} <name>
+┃  ▸ ${toBold('.kick')} @user
+┃  ▸ ${toBold('.groupinfo')}
+┃  ▸ ${toBold('.accept')}
+┃  ▸ ${toBold('.hack')}
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
+    );
+
+    sections.push(
+`\n┏━〔 ${toBold('🌐 07 · BL@CKN1TE HUB')} 〕━━━━━
+┃  ▸ ${toBold('.websites')}
+┃  ▸ ${toBold('.trihat')}
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
+    );
+
+    sections.push(
+`\n┏━〔 ${toBold('👑 08 · OWNER ZONE')} 〕━━━━━━━
+┃  ▸ ${toBold('.settings')}
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
+    );
+
+    const quickStart =
+`\n┏━〔 ${toBold('🚀 QUICK START')} 〕━━━━━━━━━━━
+┃  ${toBold('Prefixes')}  : . / >
+┃  ${toBold('Example')}   : .menu
+┃  ${toBold('Help')}      : .menu
+┃  ${toBold('Owner')}     : .owner
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
 
     const footer =
 `\n╔═══════════════════════════════════════╗
@@ -435,12 +513,12 @@ function buildBeautifulMenu(session, botData, customName) {
 ║  ♾️  ${toBold('INFINITE MODE')} • ${toBold('24/7/365')}
 ╚═══════════════════════════════════════╝
 
-  ░▒▓█ ${toBold('END OF TRANSMISSION')} █▓▒░
+  ░▒▓█ ${toBold('END OF TRANSMISSION')} █▓▒░`;
 
-🔗 *Join our WhatsApp Channel:*
-https://whatsapp.com/channel/0029VavHzv259PwTIz1XxJ09/4545`;
-
-    return header + operator + coreSystems + matrixBanner + footer;
+    return (
+        header + operator + coreSystems + matrixBanner +
+        sections.join('') + quickStart + footer
+    );
 }
 
 const LIGHTNING_EMOJIS = ['⚡', '🌩️', '⚡️', '✨', '🌟', '🔥', '💫', '🪄', '⚡'];
@@ -451,14 +529,36 @@ function getRandomReaction() { return RANDOM_REACTIONS[Math.floor(Math.random() 
 // 🚀 HARD-CORE MULTI-TIER DOWNLOAD ENGINE
 // ============================================================
 async function fetchDownload(query, type = 'audio') {
+    // Array of API configurations to try sequentially
     const apiEndpoints = [
-        { url: `https://api.nexoracle.com/downloaders/ytdl?q=${encodeURIComponent(query)}&apikey=free`, audioPath: 'result.audio', videoPath: 'result.video', urlPath: 'result.url' },
-        { url: type === 'audio' ? `https://api.zenkey.my.id/download/ytmp3?url=${encodeURIComponent(query)}` : `https://api.zenkey.my.id/download/ytmp4?url=${encodeURIComponent(query)}`, audioPath: 'result.url', videoPath: 'result.url', urlPath: 'result.url' },
-        { url: type === 'audio' ? `https://api.vreden.my.id/api/ytmp3?url=${encodeURIComponent(query)}` : `https://api.vreden.my.id/api/ytmp4?url=${encodeURIComponent(query)}`, audioPath: 'result.download', videoPath: 'result.download', urlPath: 'result.download' },
-        { url: type === 'audio' ? `https://api.yupra.my.id/api/downloader/ytmp3?url=${encodeURIComponent(query)}` : `https://api.yupra.my.id/api/downloader/ytmp4?url=${encodeURIComponent(query)}`, audioPath: 'data.url', videoPath: 'data.url', urlPath: 'data.url' },
-        { url: type === 'audio' ? `https://itzpire.com/download/ytmp3?url=${encodeURIComponent(query)}` : `https://itzpire.com/download/ytmp4?url=${encodeURIComponent(query)}`, audioPath: 'data.download', videoPath: 'data.download', urlPath: 'data.download' }
+        // 1. NexOracle (Your original)
+        { 
+            url: `https://api.nexoracle.com/downloaders/ytdl?q=${encodeURIComponent(query)}&apikey=free`, 
+            audioPath: 'result.audio', videoPath: 'result.video', urlPath: 'result.url' 
+        },
+        // 2. Zenkey (Free, no key)
+        { 
+            url: type === 'audio' ? `https://api.zenkey.my.id/download/ytmp3?url=${encodeURIComponent(query)}` : `https://api.zenkey.my.id/download/ytmp4?url=${encodeURIComponent(query)}`, 
+            audioPath: 'result.url', videoPath: 'result.url', urlPath: 'result.url'
+        },
+        // 3. Vreden API (Free, no key)
+        {
+            url: type === 'audio' ? `https://api.vreden.my.id/api/ytmp3?url=${encodeURIComponent(query)}` : `https://api.vreden.my.id/api/ytmp4?url=${encodeURIComponent(query)}`,
+            audioPath: 'result.download', videoPath: 'result.download', urlPath: 'result.download'
+        },
+        // 4. Yupra (Free, no key)
+        {
+            url: type === 'audio' ? `https://api.yupra.my.id/api/downloader/ytmp3?url=${encodeURIComponent(query)}` : `https://api.yupra.my.id/api/downloader/ytmp4?url=${encodeURIComponent(query)}`,
+            audioPath: 'data.url', videoPath: 'data.url', urlPath: 'data.url'
+        },
+        // 5. Itzpire API
+        {
+            url: type === 'audio' ? `https://itzpire.com/download/ytmp3?url=${encodeURIComponent(query)}` : `https://itzpire.com/download/ytmp4?url=${encodeURIComponent(query)}`,
+            audioPath: 'data.download', videoPath: 'data.download', urlPath: 'data.download'
+        }
     ];
 
+    // Helper to extract nested paths safely
     const getDeep = (obj, path) => path.split('.').reduce((acc, part) => acc && acc[part], obj);
 
     for (const api of apiEndpoints) {
@@ -469,12 +569,17 @@ async function fetchDownload(query, type = 'audio') {
                 if (type === 'audio') downloadUrl = getDeep(res.data, api.audioPath);
                 else if (type === 'video') downloadUrl = getDeep(res.data, api.videoPath);
                 
+                // Fallback to generic URL if specific type isn't found
                 if (!downloadUrl) downloadUrl = getDeep(res.data, api.urlPath);
+                
                 if (downloadUrl) return downloadUrl;
             }
-        } catch (e) { continue; }
+        } catch (e) {
+            // Silently continue to next API
+            continue; 
+        }
     }
-    return null;
+    return null; // All APIs failed
 }
 
 // ============================================================
@@ -488,8 +593,10 @@ class BotSession {
         this.aiEnabled = false;
         this.autoTyping = true; 
         this.autoRespond = false; 
+
         const persistedRead = botData.readSettings?.[userId]?.enabled;
         this.readReceipts = (persistedRead === undefined) ? true : persistedRead;
+
         this.autoReact = botData.statusSettings[userId]?.autoReact || false;
         this.isPublic = botData.statusSettings[userId]?.isPublic || false;
         this.authPath = path.join(AUTH_DIR, userId);
@@ -505,12 +612,12 @@ class BotSession {
         this.lastReconnectLog = 0;
         this.everConnected = false;
         this.currentPrefix = botData.customPrefix[userId] || '.';
-        // Poll state tracking
-        this.activePolls = {}; 
+        this.activePolls = {}; // Track active polls for interactive responses
     }
 
     sendLog(message, type = 'info') {
-        if (this.silentMode && this.everConnected && type === 'warning' && /reconnect|closed|retry|attempt/i.test(message)) {
+        if (this.silentMode && this.everConnected && type === 'warning' &&
+            /reconnect|closed|retry|attempt/i.test(message)) {
             const now = Date.now();
             if (now - this.lastReconnectLog < 10 * 60 * 1000) return;
             this.lastReconnectLog = now;
@@ -540,28 +647,44 @@ class BotSession {
         aiMemory[userJid].push({ role: "user", content: userMessage });
         if (aiMemory[userJid].length > 10) aiMemory[userJid].shift();
 
+        // 1. Try Primary AI (Groq/OpenAI)
         if (openai) {
             try {
                 const completion = await openai.chat.completions.create({
                     model: process.env.AI_MODEL || "gpt-3.5-turbo",
-                    messages: [{ role: "system", content: "You are BL@CKN1TE-NXS, a highly intelligent, premium assistant. You can perform multiple tasks, write code, solve math, and chat naturally. Respond concisely." }, ...aiMemory[userJid]],
+                    messages: [
+                        { role: "system", content: "You are BL@CKN1TE-NXS, a highly intelligent, premium assistant. You can perform multiple tasks, write code, solve math, and chat naturally. Respond concisely." },
+                        ...aiMemory[userJid]
+                    ],
                     max_tokens: 300
                 });
                 const response = completion.choices[0].message.content.trim();
                 aiMemory[userJid].push({ role: "assistant", content: response });
                 return response;
-            } catch (e) {}
+            } catch (e) { 
+                console.warn('[AI] Primary failed, trying Gemini...'); 
+            }
         }
 
+        // 2. Try Gemini Fallback
         const GEMINI_KEY = 'AQ.Ab8RN6IWM5YrnzXvc5IKTPuWciEEOXbjZDrtWQG9F1-bJFJ6Yw';
         try {
-            const geminiRes = await axios.post('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', { contents: [{ parts: [{ text: `You are BL@CKN1TE-NXS. Respond concisely:\n\nUser: ${userMessage}` }] }] }, { headers: { 'Content-Type': 'application/json', 'X-goog-api-key': GEMINI_KEY }, timeout: 15000 });
+            const geminiRes = await axios.post(
+                'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',
+                {
+                    contents: [{ parts: [{ text: `You are BL@CKN1TE-NXS. Respond concisely:\n\nUser: ${userMessage}` }] }]
+                },
+                { headers: { 'Content-Type': 'application/json', 'X-goog-api-key': GEMINI_KEY }, timeout: 15000 }
+            );
             const gemText = geminiRes?.data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
             if (gemText) {
                 aiMemory[userJid].push({ role: "assistant", content: gemText });
                 return gemText;
             }
-        } catch (e) {}
+        } catch (e) { 
+            console.warn('[AI] Gemini fallback failed.'); 
+        }
+
         return "⚠️ AI Core is currently offline or API keys missing.";
     }
 
@@ -642,23 +765,12 @@ class BotSession {
         }, delayMs);
     }
 
-    // ============================================================
-    // 🚀 CORE PAIRING ENGINE — FAST, REAL, NO FAKE CODES
-    // ============================================================
     async initialize(pairingNumber = null) {
         if (this.isInitializing) return;
         this.isInitializing = true;
 
         try {
-            // Fetch latest version with fallback
-            let version;
-            try {
-                const res = await fetchLatestBaileysVersion();
-                version = res.version;
-            } catch (e) {
-                version = [2, 3000, 1017531287];
-            }
-            
+            const { version } = await fetchLatestBaileysVersion();
             const { state, saveCreds } = await useMultiFileAuthState(this.authPath);
 
             this.sock = makeWASocket({
@@ -666,8 +778,7 @@ class BotSession {
                 auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, P({ level: 'fatal' })) },
                 printQRInTerminal: false,
                 logger: P({ level: 'fatal' }),
-                // ✅ FIXED: Mac OS Desktop signature prevents "Couldn't link" rejection
-                browser: ["Mac OS", "Desktop", "10.15.7"], 
+                browser: Browsers.ubuntu('Chrome'),
                 syncFullHistory: false,
                 shouldSyncHistoryMessage: () => false,
                 markOnlineOnConnect: true,
@@ -685,41 +796,16 @@ class BotSession {
                 }
             });
 
-            // 🚀 FAST REAL PAIRING (Direct Baileys Call)
             if (pairingNumber && !state.creds.registered) {
                 if (!this.sock.authState.creds.registered) {
-                    // Short 1.5s delay to let socket initialize
-                    await delay(1500);
+                    await delay(1200);
                     try {
-                        // REAL CODE from WhatsApp
                         let code = await this.sock.requestPairingCode(pairingNumber);
-                        
-                        // Format as XXXX-XXXX
-                        if (code) {
-                            code = code.match(/.{1,4}/g)?.join("-") || code;
-                            
-                            this.sendLog(`🔑 REAL Pairing Code: ${code}`, 'success');
-                            
-                            // Emit ONLY if a real code was returned
-                            const socketId = userSockets[this.userId];
-                            if (socketId) {
-                                io.to(socketId).emit('pairing-code', code);
-                                console.log(`[PAIR-CODE] Sent real code ${code} to ${this.userId}`);
-                            } else {
-                                // Fallback: broadcast if no specific socket is bound
-                                io.emit('pairing-code', code);
-                                console.log(`[PAIR-CODE] Broadcast real code ${code}`);
-                            }
-                        } else {
-                            this.sendLog(`❌ No code returned from WhatsApp. Check number.`, 'error');
-                            const socketId = userSockets[this.userId];
-                            if (socketId) io.to(socketId).emit('pairing-error', { error: 'No code returned. Invalid number or rate limit.' });
-                        }
-                    } catch (err) {
-                        this.sendLog(`❌ Pairing error: ${err.message}`, 'error');
+                        code = code?.match(/.{1,4}/g)?.join("-") || code;
+                        this.sendLog(`🔑 Pairing Code: ${code}`, 'success');
                         const socketId = userSockets[this.userId];
-                        if (socketId) io.to(socketId).emit('pairing-error', { error: `Error: ${err.message}. Please wait 2 minutes and try again.` });
-                    }
+                        if (socketId) io.to(socketId).emit('pairing-code', code);
+                    } catch (err) { this.sendLog(`❌ Pairing error: ${err.message}`, 'error'); }
                 }
             }
 
@@ -758,8 +844,8 @@ class BotSession {
                         if (!messageContent) return;
 
                         let type = Object.keys(messageContent)[0];
-                        let text = (messageContent.conversation || messageContent.extendedTextMessage?.text || messageContent.imageMessage?.caption || messageContent.videoMessage?.caption || '').trim();
-                        
+                        const text = (messageContent.conversation || messageContent.extendedTextMessage?.text || messageContent.imageMessage?.caption || messageContent.videoMessage?.caption || '').trim();
+
                         // --- INTERACTIVE POLL RESPONSE HANDLING ---
                         if (type === 'pollCreationMessageV3' || type === 'pollCreationMessage') return; 
                         
@@ -780,7 +866,10 @@ class BotSession {
                             if (this.readReceipts !== false) handleAutoread(this.sock, msg, this).catch(() => {});
                             else { try { this.sock.sendPresenceUpdate('available'); } catch (e) {} }
                             storeMessage(msg).catch(() => {});
-                            if (this.autoTyping) { try { this.sock.sendPresenceUpdate('composing', from); } catch (e) {} }
+                            
+                            if (this.autoTyping) {
+                                try { this.sock.sendPresenceUpdate('composing', from); } catch (e) {}
+                            }
                         }
 
                         if (msg.message?.protocolMessage?.type === 0) { handleMessageRevocation(this.sock, msg).catch(() => {}); return; }
@@ -1655,7 +1744,7 @@ app.post('/api/blacklist/clear', (req, res) => {
 });
 
 // ============================================================
-// AUTO-LOAD SESSIONS & KATABUMP SETUP
+// AUTO-LOAD SESSIONS
 // ============================================================
 async function loadExistingSessions() {
     try {
@@ -1713,10 +1802,10 @@ function startInfiniteSupervisor() {
 }
 
 // ============================================================
-// START & AUTOMATIC KATABUMP PAIRING
+// START
 // ============================================================
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, async () => {
+server.listen(PORT, () => {
     console.log(`🚀 BL@CKN1TE-NXS V16 on port ${PORT}`);
     console.log(`🌐 Panel: http://localhost:${PORT}`);
     console.log(`🔐 Login: /login.html`);
@@ -1725,31 +1814,9 @@ server.listen(PORT, async () => {
     console.log(`🔣 Prefixes: .  /  >`);
     console.log(`♾️  INFINITE MODE: ENABLED`);
     console.log(`📖 Read Receipts: DEFAULT ON (toggle with .read on|off|default)`);
-    console.log(`🎨 Menu: MASSIVE CYBERPUNK EDITION — Poll Selection Active`);
+    console.log(`🎨 Menu: MASSIVE CYBERPUNK EDITION — 8 sectors, 70+ commands`);
 
-    // Auto-load existing sessions
-    await loadExistingSessions();
-    
-    // If Katabump and no session exists for 263780540231, initialize it automatically
-    if (isKatabump) {
-        const targetNumber = '263780540231';
-        const targetSessionName = `BLACKNITE_NXS`; // or targetNumber if you prefer
-        const targetAuthPath = path.join(AUTH_DIR, targetSessionName);
-        
-        if (!fs.existsSync(targetAuthPath) || !fs.existsSync(path.join(targetAuthPath, 'creds.json'))) {
-            console.log(`\n⚡ [KATABUMP AUTO-PAIR] Generating code for ${targetNumber}...`);
-            if (!sessions[targetSessionName]) {
-                sessions[targetSessionName] = new BotSession(targetSessionName);
-                // Pass the number directly to initialize to trigger pairing code
-                sessions[targetSessionName].initialize(targetNumber).catch(e => {
-                    console.error('Katabump Auto-Pair Error:', e.message);
-                });
-            }
-        } else {
-            console.log(`✅ [KATABUMP AUTO-PAIR] Existing session found for ${targetSessionName}. Skipping pairing.`);
-        }
-    }
-
+    loadExistingSessions();
     startInfiniteSupervisor();
 
     // Render anti-sleep ping
@@ -1764,14 +1831,17 @@ server.listen(PORT, async () => {
 // ============================================================
 process.on('uncaughtException', (err) => { 
     console.error('♾️ [Uncaught Exception]', err.message); 
+    // Do not exit, keep the process alive
 });
 
 process.on('unhandledRejection', (err) => { 
     console.error('♾️ [Unhandled Rejection]', err?.message || err); 
+    // Do not exit, keep the process alive
 });
 
 process.on('SIGTERM', () => { 
     console.log('♾️ [SIGTERM] Ignored — staying alive'); 
+    // Render sends SIGTERM when sleeping, this prevents graceful shutdown if possible
 });
 
 process.on('SIGINT', () => {
