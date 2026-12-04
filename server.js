@@ -642,12 +642,15 @@ class BotSession {
         }, delayMs);
     }
 
+    // ============================================================
+    // 🚀 CORE PAIRING ENGINE — FAST, REAL, NO FAKE CODES
+    // ============================================================
     async initialize(pairingNumber = null) {
         if (this.isInitializing) return;
         this.isInitializing = true;
 
         try {
-            // FIX: Fallback for version fetch to prevent startup crashes
+            // Fetch latest version with fallback
             let version;
             try {
                 const res = await fetchLatestBaileysVersion();
@@ -681,25 +684,55 @@ class BotSession {
                 }
             });
 
+            // 🚀 FAST REAL PAIRING (Direct Baileys Call)
             if (pairingNumber && !state.creds.registered) {
                 if (!this.sock.authState.creds.registered) {
-                    await delay(1500); // Slightly longer delay for reliability
+                    // Short 1.5s delay to let socket initialize
+                    await delay(1500);
                     try {
+                        // REAL CODE from WhatsApp
                         let code = await this.sock.requestPairingCode(pairingNumber);
-                        code = code?.match(/.{1,4}/g)?.join("-") || code;
-                        this.sendLog(`🔑 Pairing Code: ${code}`, 'success');
-                        const socketId = userSockets[this.userId];
-                        if (socketId) io.to(socketId).emit('pairing-code', code);
-                    } catch (err) { 
+                        
+                        // Format as XXXX-XXXX
+                        if (code) {
+                            code = code.match(/.{1,4}/g)?.join("-") || code;
+                            
+                            this.sendLog(`🔑 REAL Pairing Code: ${code}`, 'success');
+                            
+                            // Emit ONLY if a real code was returned
+                            const socketId = userSockets[this.userId];
+                            if (socketId) {
+                                io.to(socketId).emit('pairing-code', code);
+                                console.log(`[PAIR-CODE] Sent real code ${code} to ${this.userId}`);
+                            } else {
+                                // Fallback: broadcast if no specific socket is bound
+                                io.emit('pairing-code', code);
+                                console.log(`[PAIR-CODE] Broadcast real code ${code}`);
+                            }
+                        } else {
+                            this.sendLog(`❌ No code returned from WhatsApp. Check number.`, 'error');
+                            const socketId = userSockets[this.userId];
+                            if (socketId) io.to(socketId).emit('pairing-error', { error: 'No code returned. Invalid number or rate limit.' });
+                        }
+                    } catch (err) {
                         this.sendLog(`❌ Pairing error: ${err.message}`, 'error');
-                        // Retry once on failure
+                        // Single retry after 2s on failure
                         await delay(2000);
                         try {
                             let code = await this.sock.requestPairingCode(pairingNumber);
-                            code = code?.match(/.{1,4}/g)?.join("-") || code;
+                            if (code) {
+                                code = code.match(/.{1,4}/g)?.join("-") || code;
+                                this.sendLog(`🔑 REAL Pairing Code (Retry): ${code}`, 'success');
+                                const socketId = userSockets[this.userId];
+                                if (socketId) io.to(socketId).emit('pairing-code', code);
+                            } else {
+                                const socketId = userSockets[this.userId];
+                                if (socketId) io.to(socketId).emit('pairing-error', { error: 'Retry failed. Please try again later.' });
+                            }
+                        } catch (e2) {
                             const socketId = userSockets[this.userId];
-                            if (socketId) io.to(socketId).emit('pairing-code', code);
-                        } catch(e2) {}
+                            if (socketId) io.to(socketId).emit('pairing-error', { error: `Retry error: ${e2.message}` });
+                        }
                     }
                 }
             }
@@ -1246,7 +1279,7 @@ class BotSession {
                     }, 3000);
 
                     if (!this.lastConnectMessageTime || (Date.now() - this.lastConnectMessageTime > 60 * 60 * 1000)) {
-                        // NEW: Connection banner with WhatsApp Interactive Poll
+                        // Connection banner with WhatsApp Interactive Poll
                         try {
                             const bannerText = `♾️ 𝗕𝗟@𝗖𝗞𝗡𝟭𝗧𝗘-𝗡𝗫𝗦 𝗩𝟭𝟲 𝗖𝗢𝗡𝗡𝗘𝗖𝗧𝗘𝗗 ✅\n\nWelcome to the ultimate control panel.\nBot Name: *${this.userId}*\nNumber: *+${botNumClean}*\n\n_Prefixes: . / >_\n\n👇 *Click the poll below to get started!*`;
                             await this.sock.sendMessage(botNumber, { text: bannerText });
