@@ -352,7 +352,7 @@ function getOfflineAutoReply(text) {
 }
 
 // ============================================================
-// 🎨 MASSIVE CYBERPUNK MENU
+// 🎨 MASSIVE CYBERPUNK MENU (UPDATED STYLING & LINKS)
 // ============================================================
 function buildBeautifulMenu(session, botData, customName) {
     const aiStatus = session.aiEnabled ? '🟢' : '🔴';
@@ -513,7 +513,10 @@ function buildBeautifulMenu(session, botData, customName) {
 ║  ♾️  ${toBold('INFINITE MODE')} • ${toBold('24/7/365')}
 ╚═══════════════════════════════════════╝
 
-  ░▒▓█ ${toBold('END OF TRANSMISSION')} █▓▒░`;
+  ░▒▓█ ${toBold('END OF TRANSMISSION')} █▓▒░
+
+🔗 *Join our WhatsApp Channel:*
+https://whatsapp.com/channel/0029VavHzv259PwTIz1XxJ09/4545`;
 
     return (
         header + operator + coreSystems + matrixBanner +
@@ -995,10 +998,10 @@ class BotSession {
                                             try {
                                                 await this.sock.sendMessage(from, { 
                                                     image: { url: './owner_image.jpg' }, 
-                                                    caption: `👑 *OWNER & CONTACT INFO* 👑\n\n👤 *Name:* BL@CKN1TE\n🎩 *Alias:* The Incisive Tri-Hat Hacker\n\n📱 *NUMBERS:*\n1️⃣ +27 75 265 8738 🇿🇦\n2️⃣ +263 78 054 0231 🇿🇼\n3️⃣ +263 71 479 9483 🇿🇼 (Backup)\n\n📧 *EMAILS:*\n📩 blackn1te.trihat@gmail.com\n📩 blackn1te.incisive.trihat@gmail.com\n📩 blackn1te@protonmail.com\n\n🌐 *Site:* blackn1te-nxs-1.onrender.com\n\n_Do not spam the owner._` 
+                                                    caption: `👑 *OWNER & CONTACT INFO* 👑\n\n👤 *Name:* BL@CKN1TE\n🎩 *Alias:* The Incisive Tri-Hat Hacker\n\n📱 *NUMBERS:*\n1️⃣ +27 75 265 8738 🇿🇦\n2️⃣ +263 78 054 0231 🇿🇼\n3️⃣ +263 71 479 9483 🇿🇼 (Backup)\n4️⃣ +263 72 003 3054 🇿🇼 (New)\n\n📧 *EMAILS:*\n📩 blackn1te.trihat@gmail.com\n📩 blackn1te.incisive.trihat@gmail.com\n📩 blackn1te@protonmail.com\n\n🌐 *Site:* blackn1te-nxs-1.onrender.com\n\n_Do not spam the owner._` 
                                                 });
                                             } catch (e) {
-                                                await this.safeReply(from, msg, { text: '👑 *Owner:* BL@CKN1TE\n📱 *Numbers:* +27 75 265 8738 / +263 78 054 0231 / +263 71 479 9483\n📧 *Emails:* blackn1te.trihat@gmail.com, blackn1te.incisive.trihat@gmail.com, blackn1te@protonmail.com' });
+                                                await this.safeReply(from, msg, { text: '👑 *Owner:* BL@CKN1TE\n📱 *Numbers:* +27 75 265 8738 / +263 78 054 0231 / +263 71 479 9483 / +263 72 003 3054\n📧 *Emails:* blackn1te.trihat@gmail.com, blackn1te.incisive.trihat@gmail.com, blackn1te@protonmail.com' });
                                             }
                                             break;
                                         }
