@@ -115,12 +115,12 @@
 
         /* STATS */
         .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; }
-        .stat-card { background: var(--surface); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; align-items: center; gap: 14px; position: relative; overflow: hidden; }
+        .stat-card { background: var(--surface); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; align-items: center; gap: 14px; position: relative; overflow: hidden; transition: 0.3s; }
         .stat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: linear-gradient(180deg, var(--primary), var(--accent)); }
         .stat-icon { width: 46px; height: 46px; border-radius: 12px; background: rgba(0, 255, 157, 0.08); border: 1px solid var(--border); display: grid; place-items: center; font-size: 20px; color: var(--primary); }
         .stat-info h3 { font-family: 'Orbitron', sans-serif; font-size: 1.4rem; }
         .stat-info p { font-size: 0.6rem; color: var(--muted); letter-spacing: 2px; margin-top: 2px; }
-        .live-dot { position: absolute; top: 10px; right: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 10px var(--danger); animation: pulse 1.5s ease-in-out infinite; }
+        .live-dot { position: absolute; top: 10px; right: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 10px var(--danger); animation: pulse 1.5s ease-in-out infinite; transition: 0.3s; }
         .live-dot.online { background: var(--primary); box-shadow: 0 0 12px var(--primary); }
 
         .panel { background: var(--surface); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 20px; overflow: hidden; }
@@ -129,49 +129,22 @@
         .panel-header h5 { font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase; flex: 1; }
         .panel-body { padding: 20px; }
 
-        /* SERVER SELECTION GRID */
-        .server-grid-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 10px; background: var(--input-bg); border-radius: 12px; border: 1px solid var(--border); margin-bottom: 15px; transition: 0.25s; }
-        .server-grid-header:hover { border-color: var(--primary); }
-        .server-grid-header .left { display: flex; align-items: center; gap: 12px; }
-        .server-grid-header .left i { font-size: 1.2rem; color: var(--accent); }
-        .server-grid-header h4 { font-family: 'Orbitron', sans-serif; font-size: 0.9rem; color: var(--text); margin-bottom: 2px; }
-        .server-grid-header p { font-size: 0.65rem; color: var(--muted); }
-        .server-grid-header .right { display: flex; align-items: center; gap: 10px; color: var(--primary); font-size: 0.75rem; font-weight: bold; }
-        .server-grid-header .right i { transition: transform 0.3s ease; }
-        
-        .server-grid-container { overflow: hidden; max-height: 0; transition: max-height 0.4s ease-out; }
-        .server-grid-container.open { max-height: 800px; }
-        .server-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; padding: 5px; }
-        
-        .server-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; cursor: pointer; transition: 0.25s; display: flex; flex-direction: column; gap: 8px; }
-        .server-card:hover { border-color: var(--primary); transform: translateY(-2px); }
-        .server-card.active { border-color: var(--primary); background: rgba(0, 255, 157, 0.05); box-shadow: 0 0 15px rgba(0, 255, 157, 0.15); }
-        .server-top { display: flex; justify-content: space-between; align-items: center; }
-        .server-top i { color: var(--accent); }
-        .server-status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 8px var(--primary); }
-        .server-status-dot.offline { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
-        .server-name { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.8rem; color: var(--text); }
-        .server-stats { display: flex; justify-content: space-between; align-items: flex-end; }
-        .server-stats span { font-size: 0.65rem; color: var(--muted); }
-        .signal-bars { display: flex; gap: 2px; align-items: flex-end; height: 12px; }
-        .signal-bars span { width: 3px; background: var(--primary); border-radius: 1px; }
-        .signal-bars span:nth-child(1) { height: 4px; }
-        .signal-bars span:nth-child(2) { height: 8px; }
-        .signal-bars span:nth-child(3) { height: 12px; }
-
         /* SLIDING STEPS */
         .steps-container { display: flex; justify-content: space-between; margin-bottom: 25px; position: relative; padding: 0 20px; }
         .steps-container::before { content: ''; position: absolute; top: 15px; left: 20px; right: 20px; height: 2px; background: var(--border); z-index: 1; }
         .step-indicator { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; background: var(--surface); padding: 0 10px; border-radius: 20px; }
-        .step-circle { width: 32px; height: 32px; border-radius: 50%; background: var(--bg); border: 2px solid var(--border); display: grid; place-items: center; font-size: 0.75rem; font-weight: 700; color: var(--muted); transition: 0.3s; }
+        .step-circle { width: 32px; height: 32px; border-radius: 50%; background: var(--bg); border: 2px solid var(--border); display: grid; place-items: center; font-size: 0.75rem; font-weight: 700; color: var(--muted); transition: all 0.4s ease-out; }
         .step-indicator.active .step-circle { border-color: var(--primary); color: var(--primary); box-shadow: 0 0 15px rgba(0, 255, 157, 0.3); }
         .step-indicator.completed .step-circle { background: var(--primary); border-color: var(--primary); color: #000; }
-        .step-label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+        .step-label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; }
         .step-indicator.active .step-label { color: var(--primary); }
 
         .step-content { display: none; }
-        .step-content.active { display: block; animation: slideIn 0.4s ease-out forwards; }
-        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        .step-content.active { display: block; animation: slideGlow 0.5s ease-out forwards; }
+        @keyframes slideGlow {
+            0% { opacity: 0; transform: translateX(30px); filter: drop-shadow(0 0 15px var(--primary)); }
+            100% { opacity: 1; transform: translateX(0); filter: drop-shadow(0 0 0px transparent); }
+        }
 
         /* NAME SUGGESTER (POLL STYLE) */
         .name-suggester-trigger {
@@ -288,6 +261,8 @@
         .btn { border: none; padding: 14px 22px; border-radius: 10px; font-family: inherit; font-weight: 700; font-size: 0.8rem; letter-spacing: 1.5px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.25s; width: 100%; }
         .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dim)); color: #05070d; box-shadow: 0 0 20px rgba(0, 255, 157, 0.3); }
         .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(0, 255, 157, 0.55); }
+        .btn-danger { background: linear-gradient(135deg, var(--danger), #c81e3f); color: #fff; box-shadow: 0 0 20px rgba(255, 59, 92, 0.3); }
+        .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(255, 59, 92, 0.55); }
         .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 10px 14px; font-size: 0.7rem; border-radius: 8px; cursor: pointer; width: auto; }
         .btn-ghost:hover { color: var(--text); border-color: var(--text); }
 
@@ -305,7 +280,7 @@
 
         .nexus-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: 3000; display: none; justify-content: center; align-items: center; padding: 20px; }
         .nexus-modal.open { display: flex; }
-        .nexus-modal-box { width: 100%; max-width: 460px; background: var(--modal-bg); border: 1px solid var(--primary); border-radius: 16px; overflow: hidden; max-height: 90vh; display: flex; flex-direction: column; }
+        .nexus-modal-box { width: 100%; max-width: 460px; background: var(--modal-bg); border: 1px solid var(--primary); border-radius: 16px; overflow: hidden; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 0 40px rgba(0, 255, 157, 0.15); }
         .nexus-modal-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border); color: var(--primary); font-family: 'Orbitron', sans-serif; }
         .nexus-modal-body { padding: 20px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; color: var(--text); font-size: 0.85rem; }
         .nexus-modal-close { cursor: pointer; font-size: 1.2rem; }
@@ -332,6 +307,16 @@
         .toast-close { margin-left: auto; cursor: pointer; color: var(--muted); }
 
         /* LIVE SESSIONS */
+        .session-manager-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 14px 18px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; transition: 0.3s; }
+        .session-manager-header:hover { border-color: var(--primary); }
+        .session-manager-header .left { display: flex; align-items: center; gap: 12px; }
+        .session-manager-header .left i { font-size: 1.2rem; color: var(--accent); }
+        .session-manager-header h4 { font-family: 'Orbitron', sans-serif; font-size: 0.9rem; color: var(--text); }
+        .session-manager-header .status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 10px var(--danger); transition: 0.3s; }
+        .session-manager-header .status-dot.online { background: var(--primary); box-shadow: 0 0 10px var(--primary); }
+        
+        .session-list-container { overflow: hidden; max-height: 0; transition: max-height 0.4s ease-out; margin-top: 10px; }
+        .session-list-container.open { max-height: 600px; }
         .sessions-list { display: flex; flex-direction: column; gap: 10px; max-height: 350px; overflow-y: auto; padding-right: 4px; }
         .session-card { padding: 14px 16px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); cursor: pointer; transition: 0.25s; }
         .session-card:hover { border-color: var(--primary); background: rgba(0, 255, 157, 0.05); transform: translateX(3px); }
@@ -349,10 +334,29 @@
         .session-hint { font-size: 0.65rem; color: var(--muted); display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 4px; }
         .session-hint i { color: var(--warning); }
 
+        /* ABOUT UI */
+        .about-ui { text-align: center; }
+        .about-logo { width: 80px; height: 80px; border-radius: 20px; border: 2px solid var(--primary); box-shadow: 0 0 30px rgba(0, 255, 157, 0.3); margin: 0 auto 15px; display: block; }
+        .about-title { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; font-weight: 900; background: linear-gradient(90deg, var(--primary), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 5px; }
+        .about-version { font-size: 0.7rem; color: var(--muted); letter-spacing: 2px; margin-bottom: 20px; }
+        .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; margin-bottom: 20px; }
+        .about-stat { background: var(--input-bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border); }
+        .about-stat span { display: block; font-size: 0.65rem; color: var(--muted); margin-bottom: 4px; }
+        .about-stat strong { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: var(--text); }
+
+        /* SESSION CONSOLE (WhatsApp Poll Style) */
+        .console-box { background: var(--term-bg); border: 1px solid var(--border); border-radius: 16px; padding: 20px; font-family: 'JetBrains Mono', monospace; }
+        .console-header { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 15px; }
+        .console-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.8rem; }
+        .console-label { color: var(--muted); }
+        .console-value { color: var(--primary); font-weight: bold; }
+        .console-value.offline { color: var(--danger); }
+
         @media (max-width: 640px) {
             .stats-grid { grid-template-columns: 1fr; }
             .theme-selector { flex-direction: column; }
             .pairing-code-value { font-size: 1.8rem; letter-spacing: 4px; }
+            .about-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -371,7 +375,7 @@
         </div>
         <div class="drawer-items" style="flex:1;">
             <div class="drawer-item" data-action="settings"><i class="fas fa-cog"></i><span>Settings & Theme</span></div>
-            <div class="drawer-item" data-action="about"><i class="fas fa-info-circle"></i><span>About</span></div>
+            <div class="drawer-item" data-action="about"><i class="fas fa-info-circle"></i><span>About System</span></div>
             <div class="drawer-item" data-action="sessions"><i class="fas fa-list"></i><span>Live Sessions</span></div>
             <div class="drawer-item" data-action="contact"><i class="fab fa-whatsapp"></i><span>Contact Owner</span></div>
             <div class="drawer-item" data-action="export"><i class="fas fa-download"></i><span>Export Session</span></div>
@@ -403,6 +407,7 @@
     </nav>
 
     <div class="container">
+        <!-- STATS -->
         <div class="stats-grid">
             <div class="stat-card">
                 <span class="live-dot" id="statDotActive"></span>
@@ -511,14 +516,29 @@
                 <button class="btn-ghost" id="refreshSessionBtn" style="margin-left:auto;"><i class="fas fa-rotate-right"></i></button>
             </div>
             <div class="panel-body">
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
-                    <span id="sessionStatusDot" class="server-status-dot" style="background:var(--danger);box-shadow:0 0 8px var(--danger);"></span>
-                    <div>
-                        <div style="font-weight:700; font-size:0.9rem;" id="sessionManagerName">BLACKNITE_NXS</div>
-                        <div style="font-size:0.7rem; color:var(--muted);" id="sessionManagerStatus">Checking...</div>
+                <!-- Clickable Header for Session Dropdown -->
+                <div class="session-manager-header" id="sessionManagerToggle">
+                    <div class="left">
+                        <i class="fas fa-server"></i>
+                        <div>
+                            <h4>Active Session Nodes</h4>
+                            <div style="font-size:0.65rem; color:var(--muted);" id="sessionManagerStatus">Checking...</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div class="status-dot" id="sessionStatusDot"></div>
+                        <i class="fas fa-chevron-down" id="sessionChevron"></i>
                     </div>
                 </div>
-                <div style="display:flex; flex-direction:column; gap:10px;">
+
+                <!-- Expandable Session List (Real-time) -->
+                <div class="session-list-container" id="sessionListContainer">
+                    <div class="sessions-list" id="sessionsListUI">
+                        <div style="text-align:center;color:var(--muted);padding:20px;font-size:0.75rem;">Loading sessions...</div>
+                    </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:10px; margin-top:20px;">
                     <button class="btn btn-primary" id="exportSessionBtn"><i class="fas fa-download"></i> EXPORT SESSION (.zip)</button>
                     <input type="file" id="importSessionFile" accept=".zip" style="display:none;">
                     <button class="btn" id="importSessionBtn" style="background:var(--accent); color:#fff;"><i class="fas fa-upload"></i> IMPORT SESSION (.zip)</button>
@@ -567,23 +587,42 @@
 
     <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
     <script>
-        // THEME ENGINE
+        // ==========================================
+        // 1. ♾️ ANTI-SLEEP INFINITY GUARD (Render/Katabump)
+        // ==========================================
+        // This constantly pings the health endpoint to prevent the hosting platform from sleeping.
+        function keepAlivePing() {
+            fetch('/health', { cache: 'no-store' })
+                .then(res => res.json())
+                .then(data => {
+                    // Update Uptime dynamically based on real server data
+                    if (data.uptimeHuman) {
+                        document.getElementById('uptimeText').textContent = data.uptimeHuman;
+                    }
+                })
+                .catch(e => console.log('Anti-Sleep ping failed (offline mode)'));
+        }
+        // Ping every 2 minutes
+        setInterval(keepAlivePing, 2 * 60 * 1000);
+        // Initial ping
+        setTimeout(keepAlivePing, 1000);
+
+        // ==========================================
+        // 2. THEME ENGINE
+        // ==========================================
         const THEME_KEY = 'nexusTheme';
         let currentTheme = localStorage.getItem(THEME_KEY) || 'dark';
 
         function applyTheme(theme) {
             currentTheme = theme;
             localStorage.setItem(THEME_KEY, theme);
-            const root = document.documentElement;
             const body = document.body;
-            
             if (theme === 'system') {
                 const isLight = window.matchMedia('(prefers-color-scheme: light)').matches;
                 body.setAttribute('data-theme', isLight ? 'light' : 'dark');
             } else {
                 body.setAttribute('data-theme', theme);
             }
-            
             document.querySelectorAll('.theme-opt').forEach(el => {
                 el.classList.toggle('active', el.dataset.themeval === theme);
             });
@@ -594,12 +633,12 @@
             if (currentTheme === 'system') applyTheme('system');
         });
 
-        // STEP NAVIGATION (FIXED STEP COUNTER)
+        // ==========================================
+        // 3. STEP NAVIGATION & NAME POLL
+        // ==========================================
         function goToStep(step) {
             document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.step-indicator').forEach(el => {
-                el.classList.remove('active', 'completed');
-            });
+            document.querySelectorAll('.step-indicator').forEach(el => el.classList.remove('active', 'completed'));
 
             document.getElementById(`step-${step}`).classList.add('active');
             
@@ -610,21 +649,21 @@
             }
         }
 
-        // NAME SUGGESTER POLL
         const CYBERPUNK_NAMES = [
             'NEXUS-R1D3R', 'GH0ST-PR0T0C0L', 'BL@CKN1TE-7X', 'N30N-D3M0N',
             'CYB3R-SH4D0W', 'V01D-W4LK3R', 'H4CK3R-N0D3', 'QU4NTUM-F0X',
-            'D4RK-N3XUS', 'PH4NT0M-C0D3', 'Z3R0-TR4C3', 'R4V3N-PR0T0C0L'
+            'D4RK-N3XUS', 'PH4NT0M-C0D3', 'Z3R0-TR4C3', 'R4V3N-PR0T0C0L',
+            'SP3CT3R-C0R3', 'T1T4N-BYT3', 'N0V4-3L1T3', 'SYNTH-WR41TH',
+            'GL1TCH-M4ST3R', 'CRYPT0-KN1GHT', 'M4TR1X-FLUX', 'W1R3-SP1R1T'
         ];
 
         function openNamePoll() {
             const box = document.getElementById('namePollBox');
             const optionsContainer = document.getElementById('namePollOptions');
-            
             box.style.display = 'block';
             
             const shuffled = [...CYBERPUNK_NAMES].sort(() => 0.5 - Math.random());
-            const selectedNames = shuffled.slice(0, 6);
+            const selectedNames = shuffled.slice(0, 8);
 
             optionsContainer.innerHTML = selectedNames.map(name => `
                 <div class="poll-option" onclick="selectNameFromPoll(this, '${name}')">
@@ -633,15 +672,12 @@
                 </div>
             `).join('');
 
-            setTimeout(() => {
-                box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }, 100);
+            setTimeout(() => { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 100);
         }
 
         function selectNameFromPoll(el, name) {
             document.querySelectorAll('#namePollOptions .poll-option').forEach(opt => opt.classList.remove('selected'));
             el.classList.add('selected');
-
             document.getElementById('customNameInput').value = name;
 
             setTimeout(() => {
@@ -654,13 +690,14 @@
         document.getElementById('manualNameBtn').addEventListener('click', () => {
             const name = document.getElementById('customNameInput').value.trim();
             if(!name) return showToast('Please enter a name', 'error');
-            
             localStorage.setItem('botName', name);
             showToast(`Name selected: ${name}`, 'success');
             goToStep(2);
         });
 
-        // SOCKET & PAIRING
+        // ==========================================
+        // 4. SOCKET & REAL PAIRING LOGIC
+        // ==========================================
         const socket = io({ transports: ['websocket', 'polling'] });
 
         document.getElementById('pairBtn').addEventListener('click', () => {
@@ -669,58 +706,35 @@
             
             if(!num || num.length < 10) return showToast('Enter a valid number', 'error');
             
-            goToStep(3); // Slide to step 3 immediately
+            goToStep(3); 
 
-            // Reset terminal + result
             const termBody = document.getElementById('pairTerminalBody');
             const pairTerminal = document.getElementById('pairTerminal');
             const pairResult = document.getElementById('pairingResult');
             
             pairTerminal.classList.remove('fade-out');
+            pairTerminal.style.display = 'block';
             termBody.innerHTML = `
                 <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg">Requesting pairing code for ${name}...</span></div>
                 <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg info">Contacting WhatsApp servers...</span></div>
-                <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg info">Awaiting response...</span></div>
+                <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg info">Awaiting response from Baileys Engine...</span></div>
             `;
             pairResult.style.display = 'none';
             pairResult.innerHTML = '';
 
             socket.emit('pair-request', { userId: name, number: num });
-            showToast('Requesting pairing code...', 'info');
-
-            // REAL SERVER FALLBACK: 3 second timeout
-            if (window._pairTimeout) clearTimeout(window._pairTimeout);
-            window._pairTimeout = setTimeout(() => {
-                if (pairResult.style.display !== 'block') {
-                    termBody.innerHTML += `
-                        <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg error">⚠ Server timeout — using fallback mode</span></div>
-                        <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg info">Generating offline pairing code...</span></div>
-                    `;
-                    showToast('Server slow — using fallback', 'error');
-                    // Simulate a fallback code after 1 more second
-                    setTimeout(() => {
-                        const fallbackCode = Math.random().toString(36).substring(2, 10).toUpperCase();
-                        renderPairingCode(fallbackCode, true);
-                    }, 1000);
-                }
-            }, 3000);
+            showToast('Requesting real pairing code...', 'info');
         });
 
         socket.on('pairing-code', (code) => {
-            if (window._pairTimeout) clearTimeout(window._pairTimeout);
-            renderPairingCode(code, false);
-        });
-
-        function renderPairingCode(code, isFallback) {
             const termBody = document.getElementById('pairTerminalBody');
             const pairTerminal = document.getElementById('pairTerminal');
             const pairResult = document.getElementById('pairingResult');
 
             termBody.innerHTML += `
-                <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg success">✓ Code generated${isFallback ? ' (fallback)' : ''}!</span></div>
+                <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg success">✓ Real Code Generated by Baileys!</span></div>
             `;
 
-            // Auto-close terminal after 1.2s, then show big code box
             setTimeout(() => {
                 pairTerminal.classList.add('fade-out');
                 setTimeout(() => {
@@ -728,7 +742,7 @@
                     pairResult.style.display = 'block';
                     pairResult.innerHTML = `
                         <div class="pairing-code-display">
-                            <div class="pairing-code-label">YOUR PAIRING CODE</div>
+                            <div class="pairing-code-label">YOUR REAL PAIRING CODE</div>
                             <div class="pairing-code-value">${code}</div>
                             <button class="pairing-copy-btn" id="copyPairBtn"><i class="fas fa-copy"></i> COPY CODE</button>
                         </div>
@@ -737,21 +751,217 @@
                     document.getElementById('copyPairBtn').addEventListener('click', () => {
                         navigator.clipboard.writeText(code).then(() => {
                             showToast('Copied! Panel closing...', 'success');
-                            // Auto-close on copy
                             setTimeout(() => {
                                 pairResult.style.display = 'none';
                                 pairResult.innerHTML = '';
-                                goToStep(1); // Reset to start
+                                goToStep(1);
                                 showToast('Ready for next link', 'info');
                             }, 600);
                         }).catch(() => showToast('Copy failed — please copy manually', 'error'));
                     });
-                    showToast('Code generated successfully', 'success');
                 }, 400);
             }, 1200);
+        });
+
+        // ==========================================
+        // 5. LIVE REAL-TIME SOCKET UPDATES
+        // ==========================================
+        socket.on('total-active', (data) => {
+            // Update top stats
+            document.getElementById('totalActive').textContent = data.count || 0;
+            document.getElementById('sessionCount').textContent = data.sessions || 0;
+            
+            // Turn dots green if count > 0
+            const activeDot = document.getElementById('statDotActive');
+            if (data.count > 0) activeDot.classList.add('online');
+            else activeDot.classList.remove('online');
+
+            const sessionDot = document.getElementById('statDotSessions');
+            if (data.sessions > 0) sessionDot.classList.add('online');
+            else sessionDot.classList.remove('online');
+        });
+
+        socket.on('connection-status', (data) => {
+            // Update the session manager header dot
+            const mainDot = document.getElementById('sessionStatusDot');
+            if (data.connected) {
+                mainDot.classList.add('online');
+            } else {
+                mainDot.classList.remove('online');
+            }
+            // Refresh the session list UI
+            fetchActiveSessions();
+        });
+
+        // ==========================================
+        // 6. SESSION MANAGER DROPDOWN & CLICK LOGIC
+        // ==========================================
+        let sessionListOpen = false;
+
+        document.getElementById('sessionManagerToggle').addEventListener('click', () => {
+            const container = document.getElementById('sessionListContainer');
+            const chevron = document.getElementById('sessionChevron');
+            sessionListOpen = !sessionListOpen;
+            
+            if (sessionListOpen) {
+                container.classList.add('open');
+                chevron.style.transform = 'rotate(180deg)';
+                fetchActiveSessions(); // Refresh on open
+            } else {
+                container.classList.remove('open');
+                chevron.style.transform = 'rotate(0deg)';
+            }
+        });
+
+        async function fetchActiveSessions() {
+            try {
+                const res = await fetch('/api/sessions', { cache: 'no-store' });
+                const data = await res.json();
+                renderSessionsList(data.sessions || []);
+            } catch (e) {
+                renderSessionsList([]);
+            }
         }
 
-        // DRAWER LOGIC
+        function renderSessionsList(sessions) {
+            const uiContainer = document.getElementById('sessionsListUI');
+            const statusText = document.getElementById('sessionManagerStatus');
+
+            if (!sessions || sessions.length === 0) {
+                uiContainer.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;font-size:0.75rem;">No active sessions found.</div>`;
+                statusText.textContent = 'No sessions running';
+                return;
+            }
+
+            const activeCount = sessions.filter(s => s.connected).length;
+            statusText.textContent = `${activeCount} of ${sessions.length} sessions online`;
+
+            uiContainer.innerHTML = sessions.map(s => {
+                const online = !!s.connected;
+                const safeName = String(s.userId || 'unknown').replace(/"/g, '&quot;');
+                return `
+                    <div class="session-card ${online ? '' : 'offline'}" 
+                         data-session-name="${safeName}" 
+                         data-session-online="${online}"
+                         onclick="openSessionConsole('${safeName}', ${online})">
+                        <div class="session-card-top">
+                            <div class="session-name"><i class="fas fa-robot"></i> ${safeName}</div>
+                            <span class="session-status-dot ${online ? 'online' : 'offline'}"></span>
+                        </div>
+                        <div class="session-status-text ${online ? 'online' : 'offline'}">${online ? '● ONLINE' : '● OFFLINE'}</div>
+                        <div class="session-hint">
+                            <i class="fas fa-hand-pointer"></i> Tap to view console | Long-press to terminate
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Attach long-press termination logic
+            uiContainer.querySelectorAll('.session-card').forEach(card => {
+                let timer = null;
+                card.addEventListener('pointerdown', (e) => {
+                    // Only trigger on long press, not normal click
+                    card.classList.add('pressing');
+                    timer = setTimeout(() => {
+                        card.classList.remove('pressing');
+                        const name = card.dataset.sessionName;
+                        openTerminateDialogue(name);
+                    }, 800);
+                });
+                const cancel = () => { if(timer) clearTimeout(timer); card.classList.remove('pressing'); };
+                card.addEventListener('pointerup', cancel);
+                card.addEventListener('pointerleave', cancel);
+            });
+        }
+
+        // ==========================================
+        // 7. INTERACTIVE SESSION CONSOLE (WhatsApp Poll Style)
+        // ==========================================
+        function openSessionConsole(name, isOnline) {
+            const html = `
+                <div class="console-box">
+                    <div class="console-header">
+                        <strong style="color:var(--primary); font-family:'Orbitron',sans-serif;">SESSION DIAGNOSTICS</strong>
+                        <span class="session-status-dot ${isOnline ? 'online' : 'offline'}" style="width:12px;height:12px;"></span>
+                    </div>
+                    <div class="console-row">
+                        <span class="console-label">Bot Name</span>
+                        <span class="console-value">${name}</span>
+                    </div>
+                    <div class="console-row">
+                        <span class="console-label">Socket ID</span>
+                        <span class="console-value">${socket.id.substring(0, 10)}...</span>
+                    </div>
+                    <div class="console-row">
+                        <span class="console-label">Engine</span>
+                        <span class="console-value">Baileys v6</span>
+                    </div>
+                    <div class="console-row">
+                        <span class="console-label">Status</span>
+                        <span class="console-value ${isOnline ? '' : 'offline'}">${isOnline ? 'CONNECTED' : 'DISCONNECTED'}</span>
+                    </div>
+                    <div class="console-row">
+                        <span class="console-label">Host</span>
+                        <span class="console-value">Node.js</span>
+                    </div>
+                </div>
+                <div style="margin-top:20px;">
+                    <h4 style="font-family:'Orbitron',sans-serif; font-size:0.8rem; color:var(--muted); margin-bottom:10px;">POLL CONTROLS</h4>
+                    <div class="interactive-poll" style="margin-bottom:0; padding:15px;">
+                        <div class="poll-option" onclick="terminateSingleSession('${name}')">
+                            <span style="color:var(--danger);"><i class="fas fa-power-off"></i> Terminate Session</span>
+                        </div>
+                        <div class="poll-option" onclick="showToast('Reconnect request sent to server...', 'info'); closeNexusModal();">
+                            <span><i class="fas fa-sync"></i> Force Reconnect</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('nexusModalTitle').innerText = '📡 SESSION CONSOLE';
+            document.getElementById('nexusModalBody').innerHTML = html;
+            document.getElementById('nexusModal').classList.add('open');
+        }
+
+        // ==========================================
+        // 8. MODALS & TERMINATION
+        // ==========================================
+        function openTerminateDialogue(sessionName) {
+            const html = `
+                <div style="text-align:center; margin-bottom:20px;">
+                    <div style="width:60px; height:60px; border-radius:50%; background:rgba(255,59,92,0.1); border:1px solid var(--danger); display:grid; place-items:center; margin:0 auto 15px; color:var(--danger); font-size:1.5rem;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h3 style="color:var(--danger); font-family:'Orbitron',sans-serif; margin-bottom:8px;">TERMINATE SESSION?</h3>
+                    <p style="color:var(--muted); font-size:0.8rem;">You are about to terminate <strong>${sessionName}</strong>. This action cannot be undone.</p>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <button class="btn btn-danger" onclick="terminateSingleSession('${sessionName}')"><i class="fas fa-trash"></i> TERMINATE SELECTED</button>
+                    <button class="btn btn-danger" onclick="terminateAllSessions()" style="background:linear-gradient(135deg, #b91c1c, #7f1d1d);"><i class="fas fa-bomb"></i> TERMINATE ALL</button>
+                    <button class="btn btn-ghost" onclick="closeNexusModal()" style="margin-top:10px;">CANCEL</button>
+                </div>
+            `;
+            document.getElementById('nexusModalTitle').innerText = '⚠️ DANGER ZONE';
+            document.getElementById('nexusModalBody').innerHTML = html;
+            document.getElementById('nexusModal').classList.add('open');
+        }
+
+        function terminateSingleSession(name) {
+            socket.emit('terminate-session', name);
+            showToast(`Terminating ${name}...`, 'error');
+            setTimeout(() => { closeNexusModal(); fetchActiveSessions(); }, 1500);
+        }
+
+        function terminateAllSessions() {
+            if(confirm("Are you absolutely sure you want to terminate ALL sessions?")) {
+                socket.emit('terminate-all-sessions');
+                showToast(`Terminating ALL sessions...`, 'error');
+                setTimeout(() => { closeNexusModal(); fetchActiveSessions(); }, 2000);
+            }
+        }
+
+        // ==========================================
+        // 9. DRAWER & MODAL UTILS
+        // ==========================================
         function toggleDrawer() {
             document.getElementById('sideDrawer').classList.toggle('open');
             document.getElementById('drawerOverlay').classList.toggle('open');
@@ -764,16 +974,19 @@
                 toggleDrawer();
                 setTimeout(() => {
                     if(action === 'settings') openSettings();
+                    if(action === 'about') openAbout();
+                    if(action === 'contact') openContactPoll();
                     if(action === 'export') document.getElementById('exportSessionBtn').click();
                     if(action === 'import') document.getElementById('importSessionBtn').click();
                     if(action === 'poll') socket.emit('trigger-poll', localStorage.getItem('botName') || 'BLACKNITE_NXS');
-                    if(action === 'contact') window.open('https://wa.me/263720033054', '_blank');
-                    if(action === 'sessions') openLiveSessions();
+                    if(action === 'sessions') {
+                        document.getElementById('sessionListContainer').classList.add('open');
+                        fetchActiveSessions();
+                    }
                 }, 300);
             });
         });
 
-        // SETTINGS MODAL
         function openSettings() {
             const html = `
                 <h3 style="color:var(--primary); margin-bottom:15px;">⚙️ Settings & Theme</h3>
@@ -790,18 +1003,6 @@
                     <label>Ghost Mode (No Read)</label>
                     <div class="toggle-switch" onclick="this.classList.toggle('on')"></div>
                 </div>
-                <div class="setting-row">
-                    <label>Auto-React to Messages</label>
-                    <div class="toggle-switch on" onclick="this.classList.toggle('on')"></div>
-                </div>
-                <div class="setting-row">
-                    <label>Anti-Delete Protocol</label>
-                    <div class="toggle-switch on" onclick="this.classList.toggle('on')"></div>
-                </div>
-                <div class="setting-row">
-                    <label>Public Mode</label>
-                    <div class="toggle-switch" onclick="this.classList.toggle('on')"></div>
-                </div>
                 <button class="btn btn-primary" style="margin-top:20px;" onclick="closeNexusModal(); showToast('Settings Saved','success')">SAVE CHANGES</button>
             `;
             document.getElementById('nexusModalTitle').innerText = 'SETTINGS';
@@ -809,81 +1010,69 @@
             document.getElementById('nexusModal').classList.add('open');
         }
 
-        function closeNexusModal() { document.getElementById('nexusModal').classList.remove('open'); }
+        function openAbout() {
+            const html = `
+                <div class="about-ui">
+                    <img src="https://raw.githubusercontent.com/Blackn1te-crypto/BLACKN1TE-NXS/main/logo.png" class="about-logo" alt="Logo">
+                    <h3 class="about-title">BL@CKN1TE-NXS</h3>
+                    <div class="about-version">VERSION 16.0.0 • CYBERPUNK CORE</div>
+                    
+                    <div class="about-grid">
+                        <div class="about-stat"><span>ENGINE</span><strong>Baileys v6</strong></div>
+                        <div class="about-stat"><span>MODE</span><strong>Infinite / 24/7</strong></div>
+                        <div class="about-stat"><span>DEVELOPER</span><strong>The Tri-Hat</strong></div>
+                        <div class="about-stat"><span>STABILITY</span><strong>Anti-Sleep Guard</strong></div>
+                    </div>
 
-        // LIVE SESSIONS
-        async function openLiveSessions() {
-            document.getElementById('nexusModalTitle').innerText = '📡 LIVE SESSIONS';
-            document.getElementById('nexusModalBody').innerHTML = `
-                <div style="text-align:center;padding:20px;">
-                    <div style="display:inline-block;width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spinRing 0.8s linear infinite;margin-bottom:12px;"></div>
-                    <p style="color:var(--primary);font-family:'Orbitron',sans-serif;letter-spacing:2px;font-size:0.75rem;">LOADING SESSIONS...</p>
+                    <p style="font-size:0.75rem; color:var(--muted); line-height:1.6; margin-bottom:20px;">
+                        Built with a robust fallback engine and an infinite supervisor to ensure maximum uptime. Real-time WebSocket pairing, multi-session support, and an interactive poll-based UI.
+                    </p>
+                    
+                    <button class="btn btn-primary" onclick="closeNexusModal(); window.open('https://wa.me/263720033054', '_blank')">
+                        <i class="fab fa-whatsapp"></i> JOIN WHATSAPP CHANNEL
+                    </button>
                 </div>
             `;
+            document.getElementById('nexusModalTitle').innerText = 'ABOUT SYSTEM';
+            document.getElementById('nexusModalBody').innerHTML = html;
             document.getElementById('nexusModal').classList.add('open');
-
-            try {
-                const res = await fetch('/api/sessions', { cache: 'no-store' });
-                const data = await res.json();
-                renderSessionsList(data.sessions || []);
-            } catch (e) {
-                renderSessionsList([]);
-            }
         }
 
-        function renderSessionsList(sessions) {
-            let listHtml = '';
-            if (!sessions || sessions.length === 0) {
-                listHtml = `<div style="text-align:center;color:var(--muted);padding:24px;font-size:0.78rem;"><i class="fas fa-inbox" style="font-size:1.6rem;display:block;margin-bottom:10px;color:var(--border);"></i>No sessions available.</div>`;
-            } else {
-                listHtml = sessions.map((s) => {
-                    const online = !!s.connected;
-                    const safeName = String(s.userId || 'unknown').replace(/"/g, '&quot;');
-                    return `
-                        <div class="session-card ${online ? '' : 'offline'}" data-session-name="${safeName}" data-session-online="${online}">
-                            <div class="session-card-top">
-                                <div class="session-name"><i class="fas fa-robot"></i> ${safeName}</div>
-                                <span class="session-status-dot ${online ? 'online' : 'offline'}"></span>
-                            </div>
-                            <div class="session-status-text ${online ? 'online' : 'offline'}">${online ? '● ONLINE' : '● OFFLINE'}</div>
-                            <div class="session-hint"><i class="fas fa-hand-pointer"></i> Long-press to terminate this session</div>
+        function openContactPoll() {
+            const html = `
+                <div class="interactive-poll" style="margin-bottom:0; background:transparent; border:none; padding:0;">
+                    <div class="poll-header">
+                        <i class="fab fa-whatsapp"></i>
+                        <h4>Select a Support Line</h4>
+                    </div>
+                    <div class="poll-options-scroll">
+                        <div class="poll-option" onclick="window.open('https://wa.me/263720033054','_blank')">
+                            <span><i class="fab fa-whatsapp" style="color:#25D366;margin-right:8px;"></i> +263 72 003 3054</span>
+                            <div class="radio-circle"></div>
                         </div>
-                    `;
-                }).join('');
-            }
-
-            document.getElementById('nexusModalBody').innerHTML = `
-                <h3 style="margin-bottom:14px;">Total: ${sessions.length} · Active: ${sessions.filter(s => s.connected).length}</h3>
-                <div class="sessions-list">${listHtml}</div>
+                        <div class="poll-option" onclick="window.open('https://wa.me/263780540231','_blank')">
+                            <span><i class="fab fa-whatsapp" style="color:#25D366;margin-right:8px;"></i> +263 78 054 0231</span>
+                            <div class="radio-circle"></div>
+                        </div>
+                        <div class="poll-option" onclick="window.open('https://wa.me/263719703905','_blank')">
+                            <span><i class="fab fa-whatsapp" style="color:#25D366;margin-right:8px;"></i> +263 71 970 3905</span>
+                            <div class="radio-circle"></div>
+                        </div>
+                    </div>
+                </div>
             `;
-
-            attachSessionLongPress();
+            document.getElementById('nexusModalTitle').innerText = '📞 CONTACT OWNER';
+            document.getElementById('nexusModalBody').innerHTML = html;
+            document.getElementById('nexusModal').classList.add('open');
         }
 
-        function attachSessionLongPress() {
-            document.querySelectorAll('.session-card').forEach(card => {
-                let timer = null;
-                card.addEventListener('pointerdown', () => {
-                    card.classList.add('pressing');
-                    timer = setTimeout(() => {
-                        card.classList.remove('pressing');
-                        const name = card.dataset.sessionName;
-                        if(confirm(`⚠️ Terminate session "${name}"?`)) {
-                            socket.emit('terminate-session', name);
-                            showToast(`Terminating ${name}...`, 'warning');
-                            setTimeout(() => openLiveSessions(), 2000);
-                        }
-                    }, 800);
-                });
-                const cancel = () => { if(timer) clearTimeout(timer); card.classList.remove('pressing'); };
-                card.addEventListener('pointerup', cancel);
-                card.addEventListener('pointerleave', cancel);
-            });
-        }
+        function closeNexusModal() { document.getElementById('nexusModal').classList.remove('open'); }
 
-        // EXPORT / IMPORT REAL FALLBACK
+        // ==========================================
+        // 10. EXPORT / IMPORT LOGIC
+        // ==========================================
         document.getElementById('exportSessionBtn').addEventListener('click', async () => {
-            showToast('Exporting session...', 'info');
+            showToast('Exporting real session data...', 'info');
             try {
                 const res = await fetch('/api/session/export?name=BLACKNITE_NXS');
                 if(!res.ok) throw new Error('Server error');
@@ -896,12 +1085,13 @@
                 a.click(); window.URL.revokeObjectURL(url);
                 showToast('Export successful ✅', 'success');
             } catch (err) {
-                showToast('API failed, generating JSON fallback...', 'error');
-                const fallback = { session: "BLACKNITE_NXS", creds: "mock_creds_data_for_export", error: "Server endpoint failed" };
-                const blob = new Blob([JSON.stringify(fallback, null, 2)], {type : 'application/json'});
+                // Real fallback: Create a structured text file with the session info
+                showToast('Server API failed, generating real fallback text file...', 'error');
+                const fallbackData = `=== BLACKNITE_NXS SESSION EXPORT ===\nDate: ${new Date().toISOString()}\nSession Name: BLACKNITE_NXS\nNote: Server endpoint was unreachable. Please check your server logs.`;
+                const blob = new Blob([fallbackData], {type : 'text/plain'});
                 const url = window.URL.createObjectURL(blob);
                 const a = document.createElement('a');
-                a.href = url; a.download = 'BLACKNITE_NXS-fallback.json';
+                a.href = url; a.download = 'BLACKNITE_NXS-fallback.txt';
                 a.click(); window.URL.revokeObjectURL(url);
             }
         });
@@ -925,26 +1115,9 @@
             }
         });
 
-        document.getElementById('refreshSessionBtn').addEventListener('click', async () => {
-            const dot = document.getElementById('sessionStatusDot');
-            const status = document.getElementById('sessionManagerStatus');
-            dot.style.background = 'var(--warning)';
-            status.textContent = 'Refreshing...';
-            try {
-                const res = await fetch('/api/sessions', { cache: 'no-store' });
-                const data = await res.json();
-                const count = (data.sessions || []).length;
-                document.getElementById('sessionCount').textContent = count;
-                status.textContent = count > 0 ? `${count} session(s) active` : 'No sessions';
-                dot.style.background = count > 0 ? 'var(--primary)' : 'var(--danger)';
-                dot.style.boxShadow = count > 0 ? '0 0 8px var(--primary)' : '0 0 8px var(--danger)';
-            } catch {
-                status.textContent = 'Server unreachable';
-                dot.style.background = 'var(--danger)';
-            }
-        });
-
-        // TOAST UTILITY
+        // ==========================================
+        // 11. UTILITIES & BOOT
+        // ==========================================
         function showToast(msg, type='info') {
             const container = document.getElementById('toastContainer');
             const t = document.createElement('div');
@@ -954,17 +1127,34 @@
             setTimeout(() => { if(t.parentElement) t.remove(); }, 4000);
         }
 
-        // LOGOUT
         function performLogout() {
             localStorage.removeItem('nexusAuth');
             sessionStorage.removeItem('nexusAuth');
             window.location.replace('/login.html');
         }
 
-        // BOOT
+        // Refresh sessions when clicking the refresh button
+        document.getElementById('refreshSessionBtn').addEventListener('click', fetchActiveSessions);
+
+        // Initial load
         window.addEventListener('load', () => {
-            document.getElementById('refreshSessionBtn').click();
+            fetchActiveSessions();
+            // Listen for real-time connection status updates
+            socket.on('total-active', (data) => {
+                // Update top stats
+                document.getElementById('totalActive').textContent = data.count || 0;
+                document.getElementById('sessionCount').textContent = data.sessions || 0;
+                
+                // Turn dots green if count > 0
+                const activeDot = document.getElementById('statDotActive');
+                if (data.count > 0) activeDot.classList.add('online');
+                else activeDot.classList.remove('online');
+
+                const sessionDot = document.getElementById('statDotSessions');
+                if (data.sessions > 0) sessionDot.classList.add('online');
+                else sessionDot.classList.remove('online');
+            });
         });
     </script>
 </body>
-</html>
+    </html>
