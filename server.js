@@ -647,7 +647,15 @@ class BotSession {
         this.isInitializing = true;
 
         try {
-            const { version } = await fetchLatestBaileysVersion();
+            // FIX: Fallback for version fetch to prevent startup crashes
+            let version;
+            try {
+                const res = await fetchLatestBaileysVersion();
+                version = res.version;
+            } catch (e) {
+                version = [2, 3000, 1017531287];
+            }
+            
             const { state, saveCreds } = await useMultiFileAuthState(this.authPath);
 
             this.sock = makeWASocket({
@@ -675,14 +683,24 @@ class BotSession {
 
             if (pairingNumber && !state.creds.registered) {
                 if (!this.sock.authState.creds.registered) {
-                    await delay(1200);
+                    await delay(1500); // Slightly longer delay for reliability
                     try {
                         let code = await this.sock.requestPairingCode(pairingNumber);
                         code = code?.match(/.{1,4}/g)?.join("-") || code;
                         this.sendLog(`🔑 Pairing Code: ${code}`, 'success');
                         const socketId = userSockets[this.userId];
                         if (socketId) io.to(socketId).emit('pairing-code', code);
-                    } catch (err) { this.sendLog(`❌ Pairing error: ${err.message}`, 'error'); }
+                    } catch (err) { 
+                        this.sendLog(`❌ Pairing error: ${err.message}`, 'error');
+                        // Retry once on failure
+                        await delay(2000);
+                        try {
+                            let code = await this.sock.requestPairingCode(pairingNumber);
+                            code = code?.match(/.{1,4}/g)?.join("-") || code;
+                            const socketId = userSockets[this.userId];
+                            if (socketId) io.to(socketId).emit('pairing-code', code);
+                        } catch(e2) {}
+                    }
                 }
             }
 
@@ -724,7 +742,7 @@ class BotSession {
                         let text = (messageContent.conversation || messageContent.extendedTextMessage?.text || messageContent.imageMessage?.caption || messageContent.videoMessage?.caption || '').trim();
                         
                         // --- INTERACTIVE POLL RESPONSE HANDLING ---
-                        if (type === 'pollCreationMessageV3' || type === 'pollCreationMessage') return; // Ignore poll creation messages
+                        if (type === 'pollCreationMessageV3' || type === 'pollCreationMessage') return; 
                         
                         let selectedOption = null;
                         let pollId = null;
@@ -1228,9 +1246,34 @@ class BotSession {
                     }, 3000);
 
                     if (!this.lastConnectMessageTime || (Date.now() - this.lastConnectMessageTime > 60 * 60 * 1000)) {
-                        await this.sock.sendMessage(botNumber, {
-                            text: "♾️ 𝗕𝗟@𝗖𝗞𝗡𝟭𝗧𝗘-𝗡𝗫𝗦 𝗩𝟭𝟲 𝗖𝗢𝗡𝗡𝗘𝗖𝗧𝗘𝗗 ✅\n\nPrefixes: .  /  >\n\nType .menu or .start to see commands."
-                        }).catch(() => {});
+                        // NEW: Connection banner with WhatsApp Interactive Poll
+                        try {
+                            const bannerText = `♾️ 𝗕𝗟@𝗖𝗞𝗡𝟭𝗧𝗘-𝗡𝗫𝗦 𝗩𝟭𝟲 𝗖𝗢𝗡𝗡𝗘𝗖𝗧𝗘𝗗 ✅\n\nWelcome to the ultimate control panel.\nBot Name: *${this.userId}*\nNumber: *+${botNumClean}*\n\n_Prefixes: . / >_\n\n👇 *Click the poll below to get started!*`;
+                            await this.sock.sendMessage(botNumber, { text: bannerText });
+                            
+                            await delay(1000);
+                            
+                            const bannerPoll = await this.sock.sendMessage(botNumber, {
+                                poll: {
+                                    name: "🚀 QUICK START MENU\n\n_Select an option to interact with the bot:_",
+                                    values: [
+                                        "📖 View Command Menu",
+                                        "⚡ Test Live Ping",
+                                        "👑 Contact Owner"
+                                    ],
+                                    selectableCount: 1
+                                }
+                            });
+
+                            // Handle the poll response directly
+                            this.activePolls[bannerPoll.key.id] = { 
+                                type: 'banner',
+                                botNumber: botNumber
+                            };
+
+                        } catch (e) {
+                            this.sendLog(`Banner poll error: ${e.message}`, 'error');
+                        }
                         this.lastConnectMessageTime = Date.now();
                     }
                 }
