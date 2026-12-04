@@ -422,7 +422,7 @@
             <div class="stat-card">
                 <span class="live-dot" id="statDotUptime"></span>
                 <div class="stat-icon"><i class="fas fa-bolt"></i></div>
-                <div class="stat-info"><h3 id="uptimeText">0m</h3><p>UPTIME</p></div>
+                <div class="stat-info"><h3 id="uptimeText">0s</h3><p>UPTIME</p></div>
             </div>
         </div>
 
@@ -588,27 +588,48 @@
     <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
     <script>
         // ==========================================
-        // 1. ♾️ ANTI-SLEEP INFINITY GUARD (Render/Katabump)
+        // 1. REAL-TIME UPTIME COUNTER (Only runs when active)
         // ==========================================
-        // This constantly pings the health endpoint to prevent the hosting platform from sleeping.
-        function keepAlivePing() {
-            fetch('/health', { cache: 'no-store' })
-                .then(res => res.json())
-                .then(data => {
-                    // Update Uptime dynamically based on real server data
-                    if (data.uptimeHuman) {
-                        document.getElementById('uptimeText').textContent = data.uptimeHuman;
-                    }
-                })
-                .catch(e => console.log('Anti-Sleep ping failed (offline mode)'));
+        let currentUptimeSec = 0;
+        let uptimeInterval = null;
+
+        function startUptimeTimer() {
+            if (uptimeInterval) return;
+            uptimeInterval = setInterval(() => {
+                currentUptimeSec++;
+                const h = Math.floor(currentUptimeSec / 3600);
+                const m = Math.floor((currentUptimeSec % 3600) / 60);
+                const s = currentUptimeSec % 60;
+                
+                let timeStr = '';
+                if (h > 0) timeStr += `${h}h `;
+                if (m > 0 || h > 0) timeStr += `${m}m `;
+                timeStr += `${s}s`;
+                
+                document.getElementById('uptimeText').textContent = timeStr;
+            }, 1000);
         }
-        // Ping every 2 minutes
+
+        function stopUptimeTimer() {
+            if (uptimeInterval) {
+                clearInterval(uptimeInterval);
+                uptimeInterval = null;
+            }
+            currentUptimeSec = 0;
+            document.getElementById('uptimeText').textContent = '0s';
+        }
+
+        // ==========================================
+        // 2. ANTI-SLEEP INFINITY GUARD (Render/Katabump)
+        // ==========================================
+        function keepAlivePing() {
+            fetch('/health', { cache: 'no-store' }).catch(e => console.log('Anti-Sleep ping failed'));
+        }
         setInterval(keepAlivePing, 2 * 60 * 1000);
-        // Initial ping
         setTimeout(keepAlivePing, 1000);
 
         // ==========================================
-        // 2. THEME ENGINE
+        // 3. THEME ENGINE
         // ==========================================
         const THEME_KEY = 'nexusTheme';
         let currentTheme = localStorage.getItem(THEME_KEY) || 'dark';
@@ -634,7 +655,7 @@
         });
 
         // ==========================================
-        // 3. STEP NAVIGATION & NAME POLL
+        // 4. STEP NAVIGATION & NAME POLL
         // ==========================================
         function goToStep(step) {
             document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
@@ -696,7 +717,7 @@
         });
 
         // ==========================================
-        // 4. SOCKET & REAL PAIRING LOGIC
+        // 5. SOCKET & REAL PAIRING LOGIC
         // ==========================================
         const socket = io({ transports: ['websocket', 'polling'] });
 
@@ -717,7 +738,7 @@
             termBody.innerHTML = `
                 <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg">Requesting pairing code for ${name}...</span></div>
                 <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg info">Contacting WhatsApp servers...</span></div>
-                <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg info">Awaiting response from Baileys Engine...</span></div>
+                <div class="term-line"><span class="term-time">[${new Date().toLocaleTimeString()}]</span><span class="term-prefix">></span><span class="term-msg info">Awaiting real code from Baileys Engine...</span></div>
             `;
             pairResult.style.display = 'none';
             pairResult.innerHTML = '';
@@ -726,6 +747,7 @@
             showToast('Requesting real pairing code...', 'info');
         });
 
+        // REAL BAILEYS CODE EVENT (Waits indefinitely for real code)
         socket.on('pairing-code', (code) => {
             const termBody = document.getElementById('pairTerminalBody');
             const pairTerminal = document.getElementById('pairTerminal');
@@ -764,7 +786,7 @@
         });
 
         // ==========================================
-        // 5. LIVE REAL-TIME SOCKET UPDATES
+        // 6. LIVE REAL-TIME SOCKET UPDATES
         // ==========================================
         socket.on('total-active', (data) => {
             // Update top stats
@@ -779,6 +801,15 @@
             const sessionDot = document.getElementById('statDotSessions');
             if (data.sessions > 0) sessionDot.classList.add('online');
             else sessionDot.classList.remove('online');
+
+            // Uptime logic: Only run if active bots > 0
+            if (data.count > 0) {
+                document.getElementById('statDotUptime').classList.add('online');
+                startUptimeTimer();
+            } else {
+                document.getElementById('statDotUptime').classList.remove('online');
+                stopUptimeTimer();
+            }
         });
 
         socket.on('connection-status', (data) => {
@@ -794,7 +825,7 @@
         });
 
         // ==========================================
-        // 6. SESSION MANAGER DROPDOWN & CLICK LOGIC
+        // 7. SESSION MANAGER DROPDOWN & CLICK LOGIC
         // ==========================================
         let sessionListOpen = false;
 
@@ -860,7 +891,6 @@
             uiContainer.querySelectorAll('.session-card').forEach(card => {
                 let timer = null;
                 card.addEventListener('pointerdown', (e) => {
-                    // Only trigger on long press, not normal click
                     card.classList.add('pressing');
                     timer = setTimeout(() => {
                         card.classList.remove('pressing');
@@ -875,7 +905,7 @@
         }
 
         // ==========================================
-        // 7. INTERACTIVE SESSION CONSOLE (WhatsApp Poll Style)
+        // 8. INTERACTIVE SESSION CONSOLE
         // ==========================================
         function openSessionConsole(name, isOnline) {
             const html = `
@@ -923,7 +953,7 @@
         }
 
         // ==========================================
-        // 8. MODALS & TERMINATION
+        // 9. MODALS & TERMINATION
         // ==========================================
         function openTerminateDialogue(sessionName) {
             const html = `
@@ -960,7 +990,7 @@
         }
 
         // ==========================================
-        // 9. DRAWER & MODAL UTILS
+        // 10. DRAWER & MODAL UTILS
         // ==========================================
         function toggleDrawer() {
             document.getElementById('sideDrawer').classList.toggle('open');
@@ -1069,7 +1099,7 @@
         function closeNexusModal() { document.getElementById('nexusModal').classList.remove('open'); }
 
         // ==========================================
-        // 10. EXPORT / IMPORT LOGIC
+        // 11. EXPORT / IMPORT LOGIC
         // ==========================================
         document.getElementById('exportSessionBtn').addEventListener('click', async () => {
             showToast('Exporting real session data...', 'info');
@@ -1085,7 +1115,7 @@
                 a.click(); window.URL.revokeObjectURL(url);
                 showToast('Export successful ✅', 'success');
             } catch (err) {
-                // Real fallback: Create a structured text file with the session info
+                // Real fallback
                 showToast('Server API failed, generating real fallback text file...', 'error');
                 const fallbackData = `=== BLACKNITE_NXS SESSION EXPORT ===\nDate: ${new Date().toISOString()}\nSession Name: BLACKNITE_NXS\nNote: Server endpoint was unreachable. Please check your server logs.`;
                 const blob = new Blob([fallbackData], {type : 'text/plain'});
@@ -1116,7 +1146,7 @@
         });
 
         // ==========================================
-        // 11. UTILITIES & BOOT
+        // 12. UTILITIES & BOOT
         // ==========================================
         function showToast(msg, type='info') {
             const container = document.getElementById('toastContainer');
@@ -1139,21 +1169,8 @@
         // Initial load
         window.addEventListener('load', () => {
             fetchActiveSessions();
-            // Listen for real-time connection status updates
-            socket.on('total-active', (data) => {
-                // Update top stats
-                document.getElementById('totalActive').textContent = data.count || 0;
-                document.getElementById('sessionCount').textContent = data.sessions || 0;
-                
-                // Turn dots green if count > 0
-                const activeDot = document.getElementById('statDotActive');
-                if (data.count > 0) activeDot.classList.add('online');
-                else activeDot.classList.remove('online');
-
-                const sessionDot = document.getElementById('statDotSessions');
-                if (data.sessions > 0) sessionDot.classList.add('online');
-                else sessionDot.classList.remove('online');
-            });
+            // Request initial active count to start timers
+            socket.emit('request-initial-state');
         });
     </script>
 </body>
