@@ -61,7 +61,6 @@
             --term-text: #cbd5e0;
         }
 
-        /* Light Theme Overrides */
         [data-theme="light"] {
             --primary: #008f5a;
             --primary-dim: #00b373;
@@ -81,153 +80,70 @@
             --term-text: #334155;
         }
 
-        /* System Default fallback via JS MediaQuery */
-        
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            background: var(--bg);
-            color: var(--text);
+            background: var(--bg); color: var(--text);
             font-family: 'JetBrains Mono', monospace;
-            min-height: 100vh;
-            overflow-x: hidden;
+            min-height: 100vh; overflow-x: hidden;
             transition: background 0.3s ease, color 0.3s ease;
         }
 
         .bg-grid {
-            position: fixed; inset: 0;
-            background-image:
-                linear-gradient(var(--border) 1px, transparent 1px),
-                linear-gradient(90deg, var(--border) 1px, transparent 1px);
-            background-size: 45px 45px;
-            z-index: 0; opacity: 0.4;
-            animation: gridMove 20s linear infinite;
-            pointer-events: none;
+            position: fixed; inset: 0; z-index: 0; opacity: 0.4; pointer-events: none;
+            background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 45px 45px; animation: gridMove 20s linear infinite;
         }
-        @keyframes gridMove {
-            0% { background-position: 0 0; }
-            100% { background-position: 45px 45px; }
-        }
-
-        .bg-glow {
-            position: fixed; inset: 0;
-            background:
-                radial-gradient(circle at 15% 20%, rgba(124, 58, 237, 0.15), transparent 45%),
-                radial-gradient(circle at 85% 80%, rgba(0, 255, 157, 0.1), transparent 45%);
-            z-index: 0; pointer-events: none;
-        }
+        @keyframes gridMove { 0% { background-position: 0 0; } 100% { background-position: 45px 45px; } }
+        .bg-glow { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 15% 20%, rgba(124, 58, 237, 0.15), transparent 45%), radial-gradient(circle at 85% 80%, rgba(0, 255, 157, 0.1), transparent 45%); }
 
         /* NAVBAR */
-        .navbar {
-            background: var(--surface);
-            backdrop-filter: blur(14px);
-            border-bottom: 1px solid var(--border);
-            position: sticky; top: 0; z-index: 100;
-        }
-        .nav-inner {
-            max-width: 1200px; margin: 0 auto;
-            padding: 14px 20px;
-            display: flex; align-items: center; justify-content: space-between;
-        }
+        .navbar { background: var(--surface); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .nav-inner { max-width: 1200px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; }
         .brand { display: flex; align-items: center; gap: 12px; }
-        .menu-toggle {
-            color: var(--primary); font-size: 1.4rem;
-            cursor: pointer; margin-right: 6px;
-            padding: 6px 10px; border-radius: 8px;
-            transition: 0.25s; user-select: none;
-        }
+        .menu-toggle { color: var(--primary); font-size: 1.4rem; cursor: pointer; margin-right: 6px; padding: 6px 10px; border-radius: 8px; transition: 0.25s; }
         .menu-toggle:hover { transform: scale(1.15); color: var(--text); background: var(--border); }
-        .brand-icon {
-            width: 42px; height: 42px;
-            border-radius: 12px; overflow: hidden;
-            border: 1px solid var(--border);
-            box-shadow: 0 0 20px rgba(0, 255, 157, 0.2);
-        }
-        .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .brand-icon { width: 42px; height: 42px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 0 20px rgba(0, 255, 157, 0.2); }
+        .brand-icon img { width: 100%; height: 100%; object-fit: cover; }
         .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
-        .brand-main {
-            font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.05rem;
-            background: linear-gradient(90deg, var(--primary), var(--accent-2), var(--accent));
-            background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
-            animation: shine 4s linear infinite;
-        }
+        .brand-main { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.05rem; background: linear-gradient(90deg, var(--primary), var(--accent-2), var(--accent)); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 4s linear infinite; }
         @keyframes shine { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }
         .brand-sub { font-size: 0.62rem; color: var(--muted); letter-spacing: 3px; }
-
         .nav-status { display: flex; align-items: center; gap: 8px; font-size: 0.68rem; color: var(--primary); letter-spacing: 2px; }
-        .pulse-dot {
-            width: 8px; height: 8px; border-radius: 50%;
-            background: var(--primary); box-shadow: 0 0 10px var(--primary);
-            animation: pulse 1.6s ease-in-out infinite;
-        }
+        .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 10px var(--primary); animation: pulse 1.6s ease-in-out infinite; }
         @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.7); } }
 
         .container { max-width: 900px; margin: 0 auto; padding: 26px 20px 60px; position: relative; z-index: 5; }
 
         /* STATS */
         .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; }
-        .stat-card {
-            background: var(--surface); backdrop-filter: blur(12px);
-            border: 1px solid var(--border); border-radius: 14px; padding: 18px;
-            display: flex; align-items: center; gap: 14px;
-            position: relative; overflow: hidden;
-        }
-        .stat-card::before {
-            content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%;
-            background: linear-gradient(180deg, var(--primary), var(--accent));
-        }
-        .stat-icon {
-            width: 46px; height: 46px; border-radius: 12px;
-            background: rgba(0, 255, 157, 0.08); border: 1px solid var(--border);
-            display: grid; place-items: center; font-size: 20px; color: var(--primary);
-        }
+        .stat-card { background: var(--surface); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; align-items: center; gap: 14px; position: relative; overflow: hidden; }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: linear-gradient(180deg, var(--primary), var(--accent)); }
+        .stat-icon { width: 46px; height: 46px; border-radius: 12px; background: rgba(0, 255, 157, 0.08); border: 1px solid var(--border); display: grid; place-items: center; font-size: 20px; color: var(--primary); }
         .stat-info h3 { font-family: 'Orbitron', sans-serif; font-size: 1.4rem; }
         .stat-info p { font-size: 0.6rem; color: var(--muted); letter-spacing: 2px; margin-top: 2px; }
-        .live-dot {
-            position: absolute; top: 10px; right: 10px;
-            width: 10px; height: 10px; border-radius: 50%;
-            background: var(--danger); box-shadow: 0 0 10px var(--danger);
-            animation: pulse 1.5s ease-in-out infinite;
-        }
+        .live-dot { position: absolute; top: 10px; right: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 10px var(--danger); animation: pulse 1.5s ease-in-out infinite; }
         .live-dot.online { background: var(--primary); box-shadow: 0 0 12px var(--primary); }
 
-        .bot-name-panel {
-            margin-bottom: 20px; padding: 20px; text-align: center;
-            background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-        }
+        .bot-name-panel { margin-bottom: 20px; padding: 20px; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
         .bot-name-panel h4 { color: var(--primary); font-size: 0.72rem; letter-spacing: 3px; margin-bottom: 8px; }
         .bot-name-panel p { color: var(--text); font-family: 'Orbitron', sans-serif; font-size: 1.3rem; font-weight: 900; word-break: break-all; }
 
-        .panel {
-            background: var(--surface); backdrop-filter: blur(12px);
-            border: 1px solid var(--border); border-radius: 16px; margin-bottom: 20px; overflow: hidden;
-        }
-        .panel-header {
-            padding: 14px 18px; border-bottom: 1px solid var(--border);
-            display: flex; align-items: center; gap: 10px;
-            background: rgba(0, 255, 157, 0.03);
-        }
+        .panel { background: var(--surface); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 20px; overflow: hidden; }
+        .panel-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; background: rgba(0, 255, 157, 0.03); }
         .panel-header i { color: var(--primary); font-size: 15px; }
         .panel-header h5 { font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase; flex: 1; }
         .panel-body { padding: 20px; }
 
         /* INPUTS & BUTTONS */
-        input[type="text"], input[type="tel"], select {
-            width: 100%; background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px;
-            padding: 12px 15px; color: var(--text); font-family: inherit; font-size: 0.9rem; outline: none;
-            flex: 1; min-width: 180px; transition: 0.25s;
-        }
+        input[type="text"], input[type="tel"], select { width: 100%; background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 15px; color: var(--text); font-family: inherit; font-size: 0.9rem; outline: none; flex: 1; min-width: 180px; transition: 0.25s; }
         input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 255, 157, 0.12); }
         input::placeholder { color: var(--muted); opacity: 0.7; }
         .lbl { display: block; font-size: 0.7rem; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; }
         .hint { font-size: 0.7rem; color: var(--muted); margin-top: 10px; }
         .hint i { color: var(--primary); }
         
-        .btn {
-            border: none; padding: 12px 22px; border-radius: 10px;
-            font-family: inherit; font-weight: 700; font-size: 0.78rem; letter-spacing: 1.5px; cursor: pointer;
-            display: inline-flex; align-items: center; gap: 8px; transition: 0.25s;
-        }
+        .btn { border: none; padding: 12px 22px; border-radius: 10px; font-family: inherit; font-weight: 700; font-size: 0.78rem; letter-spacing: 1.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.25s; justify-content: center; }
         .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dim)); color: #05070d; box-shadow: 0 0 20px rgba(0, 255, 157, 0.3); }
         .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(0, 255, 157, 0.55); }
         .btn-danger { background: linear-gradient(135deg, var(--danger), #c81e3f); color: #fff; }
@@ -235,75 +151,49 @@
         .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 6px 10px; border-radius: 8px; cursor: pointer; }
         .btn-ghost:hover { color: var(--danger); border-color: var(--danger); }
 
-        /* ========================================================== */
-        /* SERVER SELECTION GRID (Like Screenshot)                    */
-        /* ========================================================== */
-        .server-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-            gap: 12px;
-            margin-top: 15px;
-        }
-        .server-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 14px;
-            cursor: pointer;
-            position: relative;
-            transition: 0.25s;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
+        /* SERVER SELECTION GRID (Matches Screenshot) */
+        .server-grid-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 10px; background: var(--input-bg); border-radius: 12px; border: 1px solid var(--border); margin-bottom: 15px; transition: 0.25s; }
+        .server-grid-header:hover { border-color: var(--primary); }
+        .server-grid-header .left { display: flex; align-items: center; gap: 12px; }
+        .server-grid-header .left i { font-size: 1.2rem; color: var(--accent); }
+        .server-grid-header h4 { font-family: 'Orbitron', sans-serif; font-size: 0.9rem; color: var(--text); margin-bottom: 2px; }
+        .server-grid-header p { font-size: 0.65rem; color: var(--muted); }
+        .server-grid-header .right { display: flex; align-items: center; gap: 10px; color: var(--primary); font-size: 0.75rem; font-weight: bold; }
+        .server-grid-header .right i { transition: transform 0.3s ease; }
+        
+        .server-grid-container { overflow: hidden; max-height: 0; transition: max-height 0.4s ease-out; }
+        .server-grid-container.open { max-height: 800px; }
+        .server-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; padding: 5px; }
+        
+        .server-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; cursor: pointer; transition: 0.25s; display: flex; flex-direction: column; gap: 8px; }
         .server-card:hover { border-color: var(--primary); transform: translateY(-2px); }
-        .server-card.active {
-            border-color: var(--primary);
-            background: rgba(0, 255, 157, 0.05);
-            box-shadow: 0 0 20px rgba(0, 255, 157, 0.1);
-        }
-        .server-icon-row { display: flex; align-items: center; justify-content: space-between; }
-        .server-icon-row i { color: var(--accent); font-size: 1.2rem; }
+        .server-card.active { border-color: var(--primary); background: rgba(0, 255, 157, 0.05); box-shadow: 0 0 15px rgba(0, 255, 157, 0.15); }
+        .server-top { display: flex; justify-content: space-between; align-items: center; }
+        .server-top i { color: var(--accent); }
         .server-status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 8px var(--primary); }
         .server-status-dot.offline { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
-        .server-name { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.85rem; color: var(--text); }
-        .server-stats { display: flex; justify-content: space-between; align-items: center; font-size: 0.65rem; color: var(--muted); }
-        .server-bars { display: flex; gap: 2px; align-items: flex-end; height: 12px; }
-        .server-bars span { width: 4px; background: var(--primary); border-radius: 1px; }
-        .server-bars span:nth-child(1) { height: 4px; }
-        .server-bars span:nth-child(2) { height: 8px; }
-        .server-bars span:nth-child(3) { height: 12px; }
+        .server-name { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.8rem; color: var(--text); }
+        .server-stats { display: flex; justify-content: space-between; align-items: flex-end; }
+        .server-stats span { font-size: 0.65rem; color: var(--muted); }
+        .signal-bars { display: flex; gap: 2px; align-items: flex-end; height: 12px; }
+        .signal-bars span { width: 3px; background: var(--primary); border-radius: 1px; }
+        .signal-bars span:nth-child(1) { height: 4px; }
+        .signal-bars span:nth-child(2) { height: 8px; }
+        .signal-bars span:nth-child(3) { height: 12px; }
 
-        /* ========================================================== */
-        /* STEP ANIMATION CONTAINER                                   */
-        /* ========================================================== */
-        .steps-container { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; position: relative; padding: 0 10px; }
-        .steps-container::before {
-            content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 2px;
-            background: var(--border); z-index: 1; transform: translateY(-50%);
-        }
-        .step-indicator {
-            position: relative; z-index: 2; width: 32px; height: 32px; border-radius: 50%;
-            background: var(--surface); border: 2px solid var(--border);
-            display: grid; place-items: center; font-size: 0.75rem; font-weight: 700; color: var(--muted);
-            transition: 0.3s;
-        }
-        .step-indicator.active { border-color: var(--primary); color: var(--primary); box-shadow: 0 0 15px rgba(0, 255, 157, 0.3); }
-        .step-indicator.completed { background: var(--primary); border-color: var(--primary); color: #000; }
+        /* SLIDING STEPS */
+        .steps-container { display: flex; justify-content: space-between; margin-bottom: 20px; position: relative; }
+        .steps-container::before { content: ''; position: absolute; top: 15px; left: 0; right: 0; height: 2px; background: var(--border); z-index: 1; }
+        .step-indicator { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .step-circle { width: 30px; height: 30px; border-radius: 50%; background: var(--bg); border: 2px solid var(--border); display: grid; place-items: center; font-size: 0.75rem; font-weight: 700; color: var(--muted); transition: 0.3s; }
+        .step-indicator.active .step-circle { border-color: var(--primary); color: var(--primary); box-shadow: 0 0 15px rgba(0, 255, 157, 0.3); }
+        .step-indicator.completed .step-circle { background: var(--primary); border-color: var(--primary); color: #000; }
+        .step-label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+        .step-indicator.active .step-label { color: var(--primary); }
 
         .step-content { display: none; }
         .step-content.active { display: block; animation: slideIn 0.4s ease-out forwards; }
         @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
-
-        .pair-progress { display: none; margin-top: 18px; padding: 16px 18px; background: rgba(0, 255, 157, 0.04); border: 1px solid rgba(0, 255, 157, 0.3); border-radius: 12px; }
-        .pair-progress.show { display: block; }
-        .pair-progress-label { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.72rem; color: var(--primary); letter-spacing: 1.5px; }
-        .pair-progress-label .pct { color: var(--text); font-family: 'Orbitron', sans-serif; font-weight: 700; }
-        .pair-progress-track { width: 100%; height: 6px; background: var(--input-bg); border-radius: 3px; overflow: hidden; }
-        .pair-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--accent-2), var(--accent)); background-size: 200% auto; transition: width 0.4s ease; animation: shine 2s linear infinite; }
-        .pair-progress-status { margin-top: 10px; font-size: 0.7rem; color: var(--muted); }
-        .pair-progress-status::before { content: '> '; color: var(--primary); }
-        .pair-progress-loading { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); margin-right: 8px; animation: pulse 1s ease-in-out infinite; vertical-align: middle; }
 
         /* Name Suggester */
         .name-suggester { margin-top: 20px; border: 1px solid rgba(124, 58, 237, 0.35); border-radius: 14px; padding: 18px; background: rgba(124, 58, 237, 0.05); }
@@ -471,7 +361,7 @@
         .settings-btn.reset:hover { background: rgba(255, 59, 92, 0.3); }
 
         /* Theme Selector */
-        .theme-selector { display: flex; gap: 10px; margin-top: 8px; }
+        .theme-selector { display: flex; gap: 10px; margin-top: 8px; width: 100%; }
         .theme-opt { flex: 1; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); color: var(--text); cursor: pointer; text-align: center; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace; transition: 0.2s; }
         .theme-opt.active { border-color: var(--primary); background: rgba(0, 255, 157, 0.1); color: var(--primary); }
 
@@ -483,48 +373,6 @@
         .contact-link .name { color: var(--text); font-weight: 700; font-size: 0.88rem; }
         .contact-link .num { color: var(--muted); font-size: 0.78rem; letter-spacing: 1px; }
 
-        /* Live Sessions */
-        .sessions-list { display: flex; flex-direction: column; gap: 10px; max-height: 320px; overflow-y: auto; padding-right: 4px; }
-        .session-card { position: relative; padding: 14px 16px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); cursor: pointer; transition: 0.25s; user-select: none; overflow: hidden; }
-        .session-card:hover { border-color: var(--primary); background: rgba(0, 255, 157, 0.05); transform: translateX(3px); }
-        .session-card.offline { border-color: rgba(255, 59, 92, 0.25); }
-        .session-card.offline:hover { border-color: rgba(255, 59, 92, 0.6); background: rgba(255, 59, 92, 0.06); }
-        .session-card.pressing { border-color: var(--warning) !important; background: rgba(255, 176, 32, 0.08) !important; transform: scale(0.98); }
-        .session-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
-        .session-name { color: var(--text); font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.88rem; letter-spacing: 1px; word-break: break-all; display: flex; align-items: center; gap: 8px; }
-        .session-name i { color: var(--primary); font-size: 0.85rem; }
-        .session-status-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
-        .session-status-dot.online { background: var(--primary); box-shadow: 0 0 10px var(--primary); animation: pulse 1.6s ease-in-out infinite; }
-        .session-status-dot.offline { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
-        .session-status-text { font-size: 0.7rem; letter-spacing: 2px; font-family: 'Orbitron', sans-serif; font-weight: 700; }
-        .session-status-text.online { color: var(--primary); }
-        .session-status-text.offline { color: var(--danger); }
-        .session-hint { font-size: 0.62rem; color: var(--muted); letter-spacing: 1px; margin-top: 6px; display: flex; align-items: center; gap: 6px; }
-        .session-hint i { color: var(--warning); }
-
-        .sessions-actions-bar { display: flex; gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); flex-wrap: wrap; }
-        .sessions-action-btn { flex: 1; min-width: 150px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 16px; border-radius: 12px; border: 1px solid var(--danger); background: rgba(255, 59, 92, 0.1); color: var(--danger); font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.72rem; letter-spacing: 1.5px; cursor: pointer; transition: 0.25s; text-transform: uppercase; }
-        .sessions-action-btn:hover { background: rgba(255, 59, 92, 0.3); color: #fff; transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255, 59, 92, 0.4); }
-        .sessions-action-btn.primary-danger { background: linear-gradient(135deg, var(--danger), #c81e3f); color: #fff; border-color: transparent; }
-        .sessions-action-btn.primary-danger:hover { box-shadow: 0 8px 30px rgba(255, 59, 92, 0.6); }
-        .sessions-action-btn i { font-size: 0.9rem; }
-
-        /* Confirmation Modal */
-        .confirm-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(10px); z-index: 4000; display: none; justify-content: center; align-items: center; padding: 20px; }
-        .confirm-modal.open { display: flex; }
-        .confirm-box { width: 100%; max-width: 400px; background: var(--modal-bg); border: 1px solid var(--danger); border-radius: 16px; box-shadow: 0 0 50px rgba(255, 59, 92, 0.35); overflow: hidden; animation: modalPop 0.35s ease both; }
-        .confirm-header { padding: 18px 20px; background: rgba(255, 59, 92, 0.1); border-bottom: 1px solid var(--danger); display: flex; align-items: center; gap: 12px; color: var(--danger); font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.85rem; letter-spacing: 1.5px; text-transform: uppercase; }
-        .confirm-header .warn-icon { width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 59, 92, 0.2); border: 1px solid var(--danger); display: grid; place-items: center; font-size: 1rem; flex-shrink: 0; animation: pulse 1.6s ease-in-out infinite; }
-        .confirm-body { padding: 22px 20px; font-family: 'JetBrains Mono', monospace; color: var(--text); font-size: 0.85rem; line-height: 1.7; }
-        .confirm-body .session-highlight { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; background: rgba(255, 59, 92, 0.1); border: 1px solid rgba(255, 59, 92, 0.4); border-radius: 8px; color: var(--text); font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.8rem; letter-spacing: 1px; margin: 8px 0; word-break: break-all; }
-        .confirm-body .confirm-warn-text { color: var(--warning); font-size: 0.72rem; display: block; margin-top: 10px; padding: 8px 12px; background: rgba(255, 176, 32, 0.08); border-left: 3px solid var(--warning); border-radius: 6px; }
-        .confirm-actions { padding: 16px 20px 20px; display: flex; gap: 10px; }
-        .confirm-btn { flex: 1; padding: 13px 16px; border-radius: 10px; font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.75rem; letter-spacing: 1.5px; cursor: pointer; transition: 0.25s; border: none; display: flex; align-items: center; justify-content: center; gap: 8px; }
-        .confirm-btn.cancel { background: rgba(107, 122, 144, 0.15); color: var(--text); border: 1px solid var(--border); }
-        .confirm-btn.cancel:hover { background: rgba(107, 122, 144, 0.3); color: var(--text); }
-        .confirm-btn.confirm { background: linear-gradient(135deg, var(--danger), #c81e3f); color: #fff; box-shadow: 0 0 20px rgba(255, 59, 92, 0.4); }
-        .confirm-btn.confirm:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255, 59, 92, 0.6); }
-
         @media (max-width: 640px) {
             .stats-grid { grid-template-columns: 1fr; }
             .input-row { flex-direction: column; }
@@ -535,8 +383,8 @@
             .terminal-status-bar { font-size: 0.62rem; gap: 10px; }
             .suggestion-text { font-size: 0.9rem; letter-spacing: 1px; }
             .nexus-modal-box { max-width: 95vw; }
-            .sessions-action-btn { min-width: 0; }
             .server-grid { grid-template-columns: repeat(2, 1fr); }
+            .theme-selector { flex-direction: column; }
         }
     </style>
 </head>
@@ -571,6 +419,7 @@
             <div class="drawer-item" data-action="contact"><i class="fab fa-whatsapp"></i><span>Contact Owner</span></div>
             <div class="drawer-item" data-action="export"><i class="fas fa-download"></i><span>Export Session</span></div>
             <div class="drawer-item" data-action="import"><i class="fas fa-upload"></i><span>Import Session</span></div>
+            <div class="drawer-item" data-action="poll"><i class="fas fa-poll"></i><span>Send Menu Poll</span></div>
         </div>
         <div class="drawer-footer">
             <button class="drawer-logout-btn" onclick="performLogout()"><i class="fas fa-sign-out-alt"></i> LOGOUT</button>
@@ -660,9 +509,21 @@
 
                     <!-- Step 1: Server Selection -->
                     <div class="step-content active" id="step1-content">
-                        <label class="lbl">Select a Server</label>
-                        <div class="server-grid" id="serverGrid">
-                            <!-- Rendered via JS -->
+                        <div class="server-grid-header" onclick="toggleServerGrid()">
+                            <div class="left">
+                                <i class="fas fa-server"></i>
+                                <div>
+                                    <h4>Select a server</h4>
+                                    <p>Tap to choose</p>
+                                </div>
+                            </div>
+                            <div class="right">
+                                <span class="pulse-dot" style="width:6px;height:6px;"></span> 10 online
+                                <i class="fas fa-chevron-down" id="serverGridChevron"></i>
+                            </div>
+                        </div>
+                        <div class="server-grid-container open" id="serverGridContainer">
+                            <div class="server-grid" id="serverGrid"></div>
                         </div>
                         <button class="btn btn-primary w-100 mt-15" id="continueToStep2" style="margin-top:20px;">NEXT: BOT NAME <i class="fas fa-arrow-right"></i></button>
                     </div>
@@ -715,7 +576,7 @@
             </div>
             <div class="panel-body">
                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
-                    <span id="sessionStatusDot" class="session-status-dot offline"></span>
+                    <span id="sessionStatusDot" class="server-status-dot offline"></span>
                     <div>
                         <div style="font-family:'Orbitron',sans-serif;font-size:0.82rem;font-weight:700;letter-spacing:1.5px;color:var(--text);" id="sessionManagerName">BLACKNITE_NXS</div>
                         <div style="font-size:0.68rem;color:var(--muted);letter-spacing:1px;margin-top:2px;" id="sessionManagerStatus">Checking...</div>
@@ -841,18 +702,15 @@
                     document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'light' ? '#f0f4f8' : '#05070d');
                 }
 
-                // Update UI in settings if open
                 document.querySelectorAll('.theme-opt').forEach(el => {
                     el.classList.toggle('active', el.dataset.themeval === theme);
                 });
             }
 
-            // Listen for system changes if 'system' is selected
             window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
                 if (currentTheme === 'system') applyTheme('system');
             });
 
-            // Initialize Theme immediately to prevent flash
             applyTheme(currentTheme);
 
             // ========================================================
@@ -902,35 +760,44 @@
             }
 
             // ========================================================
-            // UI INITIALIZATION & SERVER GRID
+            // SERVER GRID TOGGLE & RENDER
             // ========================================================
+            let serverGridOpen = true;
+            window.toggleServerGrid = function() {
+                serverGridOpen = !serverGridOpen;
+                const container = document.getElementById('serverGridContainer');
+                const chevron = document.getElementById('serverGridChevron');
+                if (container) container.classList.toggle('open', serverGridOpen);
+                if (chevron) chevron.style.transform = serverGridOpen ? 'rotate(0deg)' : 'rotate(-90deg)';
+            };
+
             function renderServerGrid() {
                 const grid = document.getElementById('serverGrid');
                 if (!grid) return;
 
                 const servers = [
-                    { name: 'Server 1', online: true, load: 12, max: 50 },
-                    { name: 'Server 2', online: false, load: 0, max: 50 },
-                    { name: 'Server 3', online: true, load: 3, max: 50 },
-                    { name: 'Server 4', online: true, load: 1, max: 50 },
-                    { name: 'Server 5', online: true, load: 8, max: 50 },
-                    { name: 'Server 6', online: true, load: 6, max: 50 },
-                    { name: 'Server 7', online: true, load: 2, max: 50 },
-                    { name: 'Server 8', online: true, load: 2, max: 50 },
-                    { name: 'Server 9', online: true, load: 1, max: 50 },
-                    { name: 'Server 10', online: true, load: 2, max: 50 }
+                    { name: 'Serv. 1', online: true, load: 12, max: 50 },
+                    { name: 'Serv. 2', online: false, load: 0, max: 50 },
+                    { name: 'Serv. 3', online: true, load: 3, max: 50 },
+                    { name: 'Serv. 4', online: true, load: 1, max: 50 },
+                    { name: 'Serv. 5', online: true, load: 8, max: 50 },
+                    { name: 'Serv. 6', online: true, load: 6, max: 50 },
+                    { name: 'Serv. 7', online: true, load: 2, max: 50 },
+                    { name: 'Serv. 8', online: true, load: 2, max: 50 },
+                    { name: 'Serv. 9', online: true, load: 1, max: 50 },
+                    { name: 'Serv. 10', online: true, load: 2, max: 50 }
                 ];
 
                 grid.innerHTML = servers.map(s => `
                     <div class="server-card ${s.name === selectedServer ? 'active' : ''}" onclick="selectServer('${s.name}')">
-                        <div class="server-icon-row">
+                        <div class="server-top">
                             <i class="fas fa-server"></i>
                             <div class="server-status-dot ${s.online ? '' : 'offline'}"></div>
                         </div>
                         <div class="server-name">${s.name}</div>
                         <div class="server-stats">
                             <span>${s.load}/${s.max}</span>
-                            <div class="server-bars">
+                            <div class="signal-bars">
                                 <span style="opacity: ${s.load > 0 ? 1 : 0.2}"></span>
                                 <span style="opacity: ${s.load > 5 ? 1 : 0.2}"></span>
                                 <span style="opacity: ${s.load > 10 ? 1 : 0.2}"></span>
@@ -952,14 +819,6 @@
                     document.getElementById('step2-content').classList.add('active');
                 }, 400);
             };
-
-            document.getElementById('continueToStep2')?.addEventListener('click', () => {
-                document.getElementById('step1-indicator').classList.remove('active');
-                document.getElementById('step1-indicator').classList.add('completed');
-                document.getElementById('step2-indicator').classList.add('active');
-                document.getElementById('step1-content').classList.remove('active');
-                document.getElementById('step2-content').classList.add('active');
-            });
 
             // ========================================================
             // TERMINAL
@@ -1276,6 +1135,15 @@
                         case 'contact':    openContact(); break;
                         case 'export':     document.getElementById('exportSessionBtn')?.click(); break;
                         case 'import':     document.getElementById('importSessionBtn')?.click(); break;
+                        case 'poll': {
+                            if (socket && socket.emit) {
+                                socket.emit('trigger-poll', currentBotName || 'BLACKNITE_NXS');
+                                showToast('Menu Poll command sent to bot!', 'success');
+                            } else {
+                                showToast('Socket disconnected!', 'error');
+                            }
+                            break;
+                        }
                     }
                 }, 200);
             }
@@ -1985,4 +1853,4 @@
         })();
     </script>
 </body>
-    </html>
+                    </html>
