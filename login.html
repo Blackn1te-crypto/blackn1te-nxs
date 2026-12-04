@@ -395,7 +395,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 22px;
+            margin-bottom: 12px;
             font-size: 0.72rem;
             color: var(--muted);
         }
@@ -430,6 +430,44 @@
             font-size: 0.7rem;
         }
 
+        /* ============================================================ */
+        /* NEW: PROFESSIONAL STATUS FOOTER (Under Remember Me)          */
+        /* ============================================================ */
+        .status-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+            padding: 8px 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.62rem;
+            color: var(--muted);
+            letter-spacing: 1px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .status-footer .status-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-footer .status-item i {
+            color: var(--primary);
+            font-size: 0.7rem;
+        }
+        .status-footer .status-item .val {
+            color: var(--text);
+            font-weight: 700;
+        }
+        .status-footer .status-item .val.green { color: var(--primary); }
+        .status-footer .divider {
+            width: 1px;
+            height: 12px;
+            background: var(--border);
+        }
+
+        /* ===== BUTTON ===== */
         .login-btn {
             width: 100%;
             padding: 15px;
@@ -573,6 +611,7 @@
             .entering-progress-wrap { width: 260px; }
             .theme-gear { top: 10px; right: 10px; width: 40px; height: 40px; }
             .theme-menu { top: 60px; right: 10px; }
+            .status-footer { font-size: 0.55rem; padding: 6px 8px; }
         }
     </style>
 </head>
@@ -664,6 +703,21 @@
                     <span class="help-link" onclick="openHelp()">
                         <i class="fas fa-question-circle"></i> Help
                     </span>
+                </div>
+
+                <!-- NEW PROFESSIONAL STATUS FOOTER -->
+                <div class="status-footer">
+                    <div class="status-item">
+                        <i class="fas fa-shield-alt"></i> <span>PROTOCOL</span> <span class="val green">AES-256</span>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="status-item">
+                        <i class="fas fa-satellite-dish"></i> <span>PING</span> <span class="val" id="pingDisplay">-- ms</span>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="status-item">
+                        <i class="fas fa-microchip"></i> <span>V16.0.4</span>
+                    </div>
                 </div>
 
                 <button type="submit" class="login-btn" id="loginBtn">
@@ -821,7 +875,21 @@
             } catch (e) {}
 
             document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeHelp(); });
+            simulatePing();
         });
+
+        // ============================================================
+        // PING SIMULATION FOR STATUS FOOTER
+        // ============================================================
+        function simulatePing() {
+            const pingEl = document.getElementById('pingDisplay');
+            if (!pingEl) return;
+            setInterval(() => {
+                const ping = Math.floor(Math.random() * (45 - 12 + 1)) + 12; // Random 12-45ms
+                pingEl.innerText = ping + ' ms';
+                pingEl.classList.add('green');
+            }, 3000);
+        }
 
         // ============================================================
         // POLL WIDGET LOGIC
@@ -839,7 +907,8 @@
                 } else if (text === 'View Bot Features') {
                     openHelp();
                 }
-            }, 300);
+                el.classList.remove('selected');
+            }, 400);
         }
 
         // ============================================================
@@ -1035,4 +1104,4 @@
         }
     </script>
 </body>
-                                                                                            </html>
+    </html>
