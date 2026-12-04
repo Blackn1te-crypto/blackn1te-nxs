@@ -666,7 +666,8 @@ class BotSession {
                 auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, P({ level: 'fatal' })) },
                 printQRInTerminal: false,
                 logger: P({ level: 'fatal' }),
-                browser: Browsers.ubuntu('Chrome'),
+                // ✅ FIXED: Mac OS Desktop signature prevents "Couldn't link" rejection
+                browser: ["Mac OS", "Desktop", "10.15.7"], 
                 syncFullHistory: false,
                 shouldSyncHistoryMessage: () => false,
                 markOnlineOnConnect: true,
@@ -716,23 +717,8 @@ class BotSession {
                         }
                     } catch (err) {
                         this.sendLog(`❌ Pairing error: ${err.message}`, 'error');
-                        // Single retry after 2s on failure
-                        await delay(2000);
-                        try {
-                            let code = await this.sock.requestPairingCode(pairingNumber);
-                            if (code) {
-                                code = code.match(/.{1,4}/g)?.join("-") || code;
-                                this.sendLog(`🔑 REAL Pairing Code (Retry): ${code}`, 'success');
-                                const socketId = userSockets[this.userId];
-                                if (socketId) io.to(socketId).emit('pairing-code', code);
-                            } else {
-                                const socketId = userSockets[this.userId];
-                                if (socketId) io.to(socketId).emit('pairing-error', { error: 'Retry failed. Please try again later.' });
-                            }
-                        } catch (e2) {
-                            const socketId = userSockets[this.userId];
-                            if (socketId) io.to(socketId).emit('pairing-error', { error: `Retry error: ${e2.message}` });
-                        }
+                        const socketId = userSockets[this.userId];
+                        if (socketId) io.to(socketId).emit('pairing-error', { error: `Error: ${err.message}. Please wait 2 minutes and try again.` });
                     }
                 }
             }
