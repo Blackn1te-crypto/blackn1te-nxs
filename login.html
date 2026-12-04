@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-        /* ===== ROOT ===== */
+        /* ===== ROOT & THEME VARIABLES ===== */
         :root {
             --primary: #00ff9d;
             --primary-dim: #00cc7a;
@@ -24,6 +24,23 @@
             --border: rgba(0, 255, 157, 0.15);
             --danger: #ff3b5c;
             --warning: #ffb020;
+            --surface: rgba(15, 20, 32, 0.75);
+            --input-bg: rgba(0, 0, 0, 0.4);
+        }
+
+        [data-theme="light"] {
+            --primary: #008f5a;
+            --primary-dim: #00b373;
+            --accent: #6d28d9;
+            --accent-2: #0284c7;
+            --bg: #f0f4f8;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: rgba(0, 143, 90, 0.2);
+            --danger: #e11d48;
+            --warning: #d97706;
+            --surface: rgba(255, 255, 255, 0.9);
+            --input-bg: rgba(255, 255, 255, 0.9);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -38,18 +55,20 @@
             align-items: center;
             justify-content: center;
             position: relative;
+            transition: background 0.3s ease, color 0.3s ease;
         }
 
         /* ===== BACKGROUND ===== */
         .bg-grid {
             position: fixed; inset: 0;
             background-image:
-                linear-gradient(rgba(0, 255, 157, 0.04) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 255, 157, 0.04) 1px, transparent 1px);
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
             background-size: 45px 45px;
             z-index: 0;
             animation: gridMove 20s linear infinite;
             pointer-events: none;
+            opacity: 0.5;
         }
         @keyframes gridMove {
             0% { background-position: 0 0; }
@@ -83,6 +102,62 @@
             100% { transform: translateY(-100vh) scale(1); opacity: 0; }
         }
 
+        /* ===== THEME GEAR (Top Right) ===== */
+        .theme-gear {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            width: 45px; height: 45px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--primary);
+            font-size: 1.2rem;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 20px rgba(0, 255, 157, 0.1);
+        }
+        .theme-gear:hover {
+            transform: rotate(90deg) scale(1.1);
+            background: rgba(0, 255, 157, 0.1);
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(0, 255, 157, 0.3);
+        }
+        .theme-menu {
+            position: fixed;
+            top: 75px;
+            right: 20px;
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            z-index: 99;
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 140px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        .theme-menu.open { display: flex; animation: fadeIn 0.2s ease; }
+        .theme-option {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+            transition: 0.2s;
+        }
+        .theme-option:hover { background: rgba(0, 255, 157, 0.1); color: var(--primary); }
+        .theme-option.active { background: rgba(0, 255, 157, 0.15); color: var(--primary); font-weight: bold; }
+
         /* ===== LOGIN ===== */
         .login-wrap {
             position: relative;
@@ -93,7 +168,7 @@
         }
 
         .login-card {
-            background: rgba(15, 20, 32, 0.75);
+            background: var(--surface);
             backdrop-filter: blur(20px);
             border: 1px solid var(--border);
             border-radius: 22px;
@@ -187,6 +262,86 @@
             50% { opacity: 0.35; transform: scale(0.65); }
         }
 
+        /* ============================================================ */
+        /* WHATSAPP POLL STYLE WIDGET                                    */
+        /* ============================================================ */
+        .wa-poll-widget {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .wa-poll-widget::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px; height: 100%;
+            background: var(--primary);
+        }
+        .wa-poll-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+        .wa-poll-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .wa-poll-opt {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.75rem;
+            color: var(--text);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .wa-poll-opt:hover {
+            border-color: var(--primary);
+            background: rgba(0, 255, 157, 0.05);
+            transform: translateX(4px);
+        }
+        .wa-poll-opt .check-circle {
+            width: 16px; height: 16px;
+            border: 1px solid var(--muted);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            color: transparent;
+        }
+        .wa-poll-opt.selected .check-circle {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #000;
+        }
+        .wa-poll-footer {
+            margin-top: 12px;
+            text-align: center;
+            font-size: 0.65rem;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* ===== INPUTS ===== */
         .field { margin-bottom: 18px; }
         .field-label {
             display: block;
@@ -208,7 +363,7 @@
         .field input {
             width: 100%;
             padding: 14px 48px 14px 46px;
-            background: rgba(0, 0, 0, 0.4);
+            background: var(--input-bg);
             border: 1px solid var(--border);
             border-radius: 12px;
             color: var(--text);
@@ -256,7 +411,7 @@
             width: 16px; height: 16px;
             border: 1px solid var(--border);
             border-radius: 4px;
-            background: rgba(0, 0, 0, 0.4);
+            background: var(--input-bg);
             cursor: pointer;
             position: relative;
         }
@@ -323,7 +478,7 @@
             text-align: center;
             margin-top: 24px;
             padding-top: 20px;
-            border-top: 1px solid rgba(0, 255, 157, 0.1);
+            border-top: 1px solid var(--border);
             font-size: 0.68rem;
             color: var(--muted);
             letter-spacing: 1.5px;
@@ -337,9 +492,6 @@
             margin-bottom: 6px;
         }
 
-        /* ============================================================ */
-        /* HELP LINK (top-right of options)                              */
-        /* ============================================================ */
         .help-link {
             display: inline-flex;
             align-items: center;
@@ -361,261 +513,57 @@
         }
 
         /* ============================================================ */
-        /* NEXUS MODAL (cyberpunk help panel)                            */
+        /* MODAL & LOADING OVERLAY                                      */
         /* ============================================================ */
         .nexus-modal {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(8px);
-            z-index: 3000;
-            display: none;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px);
+            z-index: 3000; display: none; justify-content: center; align-items: center; padding: 20px;
             animation: fadeIn 0.25s ease;
         }
         .nexus-modal.open { display: flex; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
         .nexus-modal-box {
-            width: 100%;
-            max-width: 460px;
-            background: #05070d;
-            border: 1px solid var(--primary);
-            border-radius: 18px;
-            box-shadow: 0 0 60px rgba(0, 255, 157, 0.35), inset 0 0 40px rgba(0, 255, 157, 0.03);
-            overflow: hidden;
-            animation: modalPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
-            position: relative;
+            width: 100%; max-width: 460px; background: var(--bg); border: 1px solid var(--primary);
+            border-radius: 18px; box-shadow: 0 0 60px rgba(0, 255, 157, 0.35); overflow: hidden;
+            animation: modalPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) both; position: relative;
         }
-        @keyframes modalPop {
-            from { opacity: 0; transform: scale(0.85) translateY(20px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
-        }
-
+        @keyframes modalPop { from { opacity: 0; transform: scale(0.85) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
         .nexus-modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px 20px;
-            border-bottom: 1px solid rgba(0, 255, 157, 0.25);
-            background: rgba(0, 255, 157, 0.03);
-            color: var(--primary);
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 700;
-            font-size: 1rem;
-            letter-spacing: 1.5px;
+            display: flex; justify-content: space-between; align-items: center; padding: 16px 20px;
+            border-bottom: 1px solid var(--border); background: rgba(0, 255, 157, 0.03);
+            color: var(--primary); font-family: 'Orbitron', sans-serif; font-weight: 700;
         }
-        .nexus-modal-close {
-            cursor: pointer;
-            font-size: 1.15rem;
-            padding: 4px 10px;
-            border-radius: 6px;
-            transition: 0.2s;
-        }
-        .nexus-modal-close:hover {
-            color: #fff;
-            background: rgba(0, 255, 157, 0.15);
-            transform: rotate(90deg);
-        }
+        .nexus-modal-close { cursor: pointer; font-size: 1.15rem; padding: 4px 10px; border-radius: 6px; transition: 0.2s; }
+        .nexus-modal-close:hover { color: #fff; background: rgba(0, 255, 157, 0.15); transform: rotate(90deg); }
+        .nexus-modal-body { padding: 22px 20px; font-family: 'JetBrains Mono', monospace; color: var(--text); font-size: 0.85rem; line-height: 1.7; }
+        .help-block { margin-bottom: 18px; }
+        .help-block h3 { color: var(--primary); font-family: 'Orbitron', sans-serif; font-size: 0.95rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .help-contacts a { display: flex; align-items: center; gap: 10px; color: var(--primary); text-decoration: none; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; background: var(--input-bg); transition: all 0.25s; font-size: 0.85rem; }
+        .help-contacts a:hover { background: rgba(0, 255, 157, 0.1); border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0, 255, 157, 0.25); }
+        .help-contacts a i { font-size: 1.3rem; color: #25D366; }
+        .help-contacts a .num { color: var(--text); font-weight: 700; }
 
-        .nexus-modal-body {
-            padding: 22px 20px;
-            font-family: 'JetBrains Mono', monospace;
-            color: #ccc;
-            font-size: 0.85rem;
-            line-height: 1.7;
-        }
-
-        .help-block {
-            margin-bottom: 18px;
-        }
-        .help-block h3 {
-            color: var(--primary);
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.95rem;
-            letter-spacing: 2px;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .help-block p {
-            color: #b8c5d6;
-            font-size: 0.82rem;
-            margin-bottom: 6px;
-        }
-
-        .help-contacts a {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: var(--primary);
-            text-decoration: none;
-            padding: 12px 14px;
-            border: 1px solid rgba(0, 255, 157, 0.35);
-            border-radius: 12px;
-            margin-bottom: 10px;
-            background: rgba(0, 255, 157, 0.04);
-            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            font-size: 0.85rem;
-        }
-        .help-contacts a:hover {
-            background: rgba(0, 255, 157, 0.12);
-            border-color: var(--primary);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(0, 255, 157, 0.25);
-        }
-        .help-contacts a i {
-            font-size: 1.3rem;
-            color: #25D366;
-            filter: drop-shadow(0 0 8px rgba(37, 211, 102, 0.6));
-        }
-        .help-contacts a .num {
-            color: #fff;
-            font-weight: 700;
-            letter-spacing: 1px;
-        }
-        .help-contacts a .sub {
-            color: var(--muted);
-            font-size: 0.7rem;
-        }
-
-        .help-tip {
-            background: rgba(124, 58, 237, 0.08);
-            border: 1px dashed rgba(124, 58, 237, 0.4);
-            border-radius: 10px;
-            padding: 12px 14px;
-            font-size: 0.78rem;
-            color: #b8b8d6;
-            margin-top: 12px;
-        }
-        .help-tip i { color: var(--accent); margin-right: 6px; }
-
-        /* ============================================================ */
-        /* LOADING OVERLAY                                              */
-        /* ============================================================ */
         .entering-overlay {
-            position: fixed; inset: 0;
-            background: rgba(5, 7, 13, 0.97);
-            backdrop-filter: blur(12px);
-            z-index: 9999;
-            display: none;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
+            position: fixed; inset: 0; background: rgba(5, 7, 13, 0.97); backdrop-filter: blur(12px);
+            z-index: 9999; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 20px;
         }
         .entering-overlay.show { display: flex; }
-
         .entering-logo-wrap { position: relative; margin-bottom: 30px; }
-        .entering-logo {
-            width: 90px; height: 90px;
-            border-radius: 22px;
-            object-fit: cover;
-            border: 2px solid rgba(0, 255, 157, 0.4);
-            padding: 4px;
-            background: rgba(0, 255, 157, 0.05);
-            filter: drop-shadow(0 0 25px rgba(0, 255, 157, 0.7));
-            animation: logoPulse2 2s ease-in-out infinite;
-            position: relative;
-            z-index: 2;
-        }
-        @keyframes logoPulse2 {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.06); }
-        }
-        .entering-ring {
-            position: absolute;
-            inset: -14px;
-            border-radius: 32px;
-            border: 2px solid transparent;
-            border-top-color: var(--primary);
-            border-right-color: var(--accent-2);
-            animation: spinRing 1.6s linear infinite;
-            z-index: 1;
-        }
-        .entering-ring-2 {
-            position: absolute;
-            inset: -24px;
-            border-radius: 40px;
-            border: 1px solid transparent;
-            border-bottom-color: var(--accent);
-            border-left-color: var(--primary);
-            animation: spinRing 2.4s linear infinite reverse;
-            z-index: 0;
-        }
+        .entering-logo { width: 90px; height: 90px; border-radius: 22px; object-fit: cover; border: 2px solid rgba(0, 255, 157, 0.4); padding: 4px; background: rgba(0, 255, 157, 0.05); filter: drop-shadow(0 0 25px rgba(0, 255, 157, 0.7)); animation: logoPulse2 2s ease-in-out infinite; position: relative; z-index: 2; }
+        @keyframes logoPulse2 { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+        .entering-ring { position: absolute; inset: -14px; border-radius: 32px; border: 2px solid transparent; border-top-color: var(--primary); border-right-color: var(--accent-2); animation: spinRing 1.6s linear infinite; z-index: 1; }
+        .entering-ring-2 { position: absolute; inset: -24px; border-radius: 40px; border: 1px solid transparent; border-bottom-color: var(--accent); border-left-color: var(--primary); animation: spinRing 2.4s linear infinite reverse; z-index: 0; }
         @keyframes spinRing { to { transform: rotate(360deg); } }
-
-        .entering-text {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.2rem;
-            color: var(--primary);
-            letter-spacing: 4px;
-            font-weight: 700;
-            margin-bottom: 10px;
-        }
-
-        .entering-status {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.78rem;
-            color: #888;
-            letter-spacing: 2px;
-            margin-bottom: 22px;
-            min-height: 18px;
-        }
-
+        .entering-text { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; color: var(--primary); letter-spacing: 4px; font-weight: 700; margin-bottom: 10px; }
+        .entering-status { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--muted); letter-spacing: 2px; margin-bottom: 22px; min-height: 18px; }
         .entering-progress-wrap { width: 320px; max-width: 90vw; }
-        .entering-progress-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-            font-size: 0.72rem;
-            color: #666;
-            letter-spacing: 1px;
-        }
-        .entering-progress-header .pct {
-            color: var(--primary);
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.9rem;
-            font-weight: 700;
-        }
-        .entering-bar-track {
-            width: 100%;
-            height: 8px;
-            background: rgba(0, 255, 157, 0.08);
-            border-radius: 4px;
-            overflow: hidden;
-            position: relative;
-            border: 1px solid rgba(0, 255, 157, 0.15);
-        }
-        .entering-bar-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, var(--primary), var(--accent-2), var(--accent));
-            background-size: 200% 100%;
-            border-radius: 4px;
-            box-shadow: 0 0 20px rgba(0, 255, 157, 0.8);
-            transition: width 0.25s ease;
-            animation: gradientShift 2s linear infinite;
-        }
-        @keyframes gradientShift {
-            0% { background-position: 0% 50%; }
-            100% { background-position: 200% 50%; }
-        }
-        .entering-bar-shine {
-            position: absolute;
-            top: 0; left: -50%;
-            width: 50%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-            animation: shineSweep 1.8s ease-in-out infinite;
-        }
-        @keyframes shineSweep {
-            0% { left: -50%; }
-            100% { left: 100%; }
-        }
+        .entering-progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.72rem; color: var(--muted); letter-spacing: 1px; }
+        .entering-progress-header .pct { color: var(--primary); font-family: 'Orbitron', sans-serif; font-size: 0.9rem; font-weight: 700; }
+        .entering-bar-track { width: 100%; height: 8px; background: rgba(0, 255, 157, 0.08); border-radius: 4px; overflow: hidden; position: relative; border: 1px solid rgba(0, 255, 157, 0.15); }
+        .entering-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--accent-2), var(--accent)); background-size: 200% 100%; border-radius: 4px; box-shadow: 0 0 20px rgba(0, 255, 157, 0.8); transition: width 0.25s ease; animation: gradientShift 2s linear infinite; }
+        @keyframes gradientShift { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+        .entering-bar-shine { position: absolute; top: 0; left: -50%; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent); animation: shineSweep 1.8s ease-in-out infinite; }
+        @keyframes shineSweep { 0% { left: -50%; } 100% { left: 100%; } }
 
         @media (max-width: 500px) {
             .login-card { padding: 32px 22px 26px; border-radius: 18px; }
@@ -623,15 +571,27 @@
             .login-title { font-size: 1.25rem; }
             .entering-logo { width: 75px; height: 75px; }
             .entering-progress-wrap { width: 260px; }
+            .theme-gear { top: 10px; right: 10px; width: 40px; height: 40px; }
+            .theme-menu { top: 60px; right: 10px; }
         }
     </style>
 </head>
-<body>
+<body data-theme="dark">
 
     <!-- Background -->
     <div class="bg-grid"></div>
     <div class="bg-glow"></div>
     <div id="particles"></div>
+
+    <!-- Theme Gear & Menu -->
+    <div class="theme-gear" onclick="toggleThemeMenu(event)">
+        <i class="fas fa-cog"></i>
+    </div>
+    <div class="theme-menu" id="themeMenu">
+        <div class="theme-option" data-themeval="dark" onclick="applyTheme('dark')"><i class="fas fa-moon"></i> Dark</div>
+        <div class="theme-option" data-themeval="light" onclick="applyTheme('light')"><i class="fas fa-sun"></i> Light</div>
+        <div class="theme-option" data-themeval="system" onclick="applyTheme('system')"><i class="fas fa-desktop"></i> System</div>
+    </div>
 
     <!-- LOGIN CARD -->
     <div class="login-wrap">
@@ -648,6 +608,30 @@
             <div class="live-monitor">
                 <span class="live-dot"></span>
                 <span id="liveStatus">SYSTEM SECURE • CONNECTING...</span>
+            </div>
+
+            <!-- WHATSAPP POLL WIDGET -->
+            <div class="wa-poll-widget">
+                <div class="wa-poll-header">
+                    <i class="fab fa-whatsapp" style="font-size:1.1rem; color:#25D366;"></i> QUICK ACCESS POLL
+                </div>
+                <div class="wa-poll-options">
+                    <div class="wa-poll-opt" onclick="selectPoll(this)">
+                        <span>Join WhatsApp Channel</span>
+                        <div class="check-circle"><i class="fas fa-check"></i></div>
+                    </div>
+                    <div class="wa-poll-opt" onclick="selectPoll(this)">
+                        <span>Contact Support</span>
+                        <div class="check-circle"><i class="fas fa-check"></i></div>
+                    </div>
+                    <div class="wa-poll-opt" onclick="selectPoll(this)">
+                        <span>View Bot Features</span>
+                        <div class="check-circle"><i class="fas fa-check"></i></div>
+                    </div>
+                </div>
+                <div class="wa-poll-footer">
+                    <i class="fas fa-info-circle"></i> Tap an option to interact
+                </div>
             </div>
 
             <form id="loginForm" autocomplete="off" onsubmit="event.preventDefault(); handleLogin();">
@@ -705,47 +689,40 @@
                 <span class="nexus-modal-close" onclick="closeHelp()"><i class="fas fa-times"></i></span>
             </div>
             <div class="nexus-modal-body">
-
                 <div class="help-block">
                     <h3><i class="fas fa-key"></i> ACCESS CREDENTIALS</h3>
                     <p>This is a private control panel. Only the bot owner has valid credentials.</p>
-                    <p style="color:#888;font-size:0.75rem;">If you've forgotten your login, contact the owner directly via WhatsApp below.</p>
+                    <p style="color:var(--muted);font-size:0.75rem;">If you've forgotten your login, contact the owner directly via WhatsApp below.</p>
                 </div>
-
                 <div class="help-block">
                     <h3><i class="fab fa-whatsapp"></i> CONTACT OWNER</h3>
                     <div class="help-contacts">
-                        <a href="https://wa.me/263780540231?text=Hello%20BL@CKN1TE,%20I%20need%20help%20with%20my%20account!"
-                           target="_blank">
+                        <a href="https://wa.me/263780540231?text=Hello%20BL@CKN1TE,%20I%20need%20help%20with%20my%20account!" target="_blank">
                             <i class="fab fa-whatsapp"></i>
                             <div>
                                 <div class="num">+263 780 540 231</div>
-                                <div class="sub">Primary contact</div>
+                                <div style="font-size:0.7rem;color:var(--muted);">Primary contact</div>
                             </div>
                         </a>
-                        <a href="https://wa.me/263714799483?text=Hello%20BL@CKN1TE,%20I%20need%20help%20with%20my%20account!"
-                           target="_blank">
+                        <a href="https://wa.me/263714799483?text=Hello%20BL@CKN1TE,%20I%20need%20help%20with%20my%20account!" target="_blank">
                             <i class="fab fa-whatsapp"></i>
                             <div>
                                 <div class="num">+263 714 799 483</div>
-                                <div class="sub">Alternate contact</div>
+                                <div style="font-size:0.7rem;color:var(--muted);">Alternate contact</div>
                             </div>
                         </a>
                     </div>
                 </div>
-
                 <div class="help-block">
                     <h3><i class="fas fa-terminal"></i> QUICK TIPS</h3>
-                    <p>• Username is <b style="color:#00ff9d;">case-sensitive</b></p>
+                    <p>• Username is <b style="color:var(--primary);">case-sensitive</b></p>
                     <p>• Two passwords are valid — try both if one fails</p>
                     <p>• Tick "Remember this device" to skip login for 30 minutes</p>
                 </div>
-
-                <div class="help-tip">
-                    <i class="fas fa-lightbulb"></i>
+                <div style="background:rgba(124, 58, 237, 0.08);border:1px dashed rgba(124, 58, 237, 0.4);border-radius:10px;padding:12px 14px;font-size:0.78rem;color:var(--text);margin-top:12px;">
+                    <i class="fas fa-lightbulb" style="color:var(--accent);margin-right:6px;"></i>
                     Response time is usually within <b>1 hour</b>. Please include a screenshot of your issue if possible.
                 </div>
-
             </div>
         </div>
     </div>
@@ -755,9 +732,7 @@
         <div class="entering-logo-wrap">
             <div class="entering-ring-2"></div>
             <div class="entering-ring"></div>
-            <img class="entering-logo"
-                 src="https://raw.githubusercontent.com/Blackn1te-crypto/BLACKN1TE-NXS/main/logo.png"
-                 alt="BL@CKN1TE-NXS">
+            <img class="entering-logo" src="https://raw.githubusercontent.com/Blackn1te-crypto/BLACKN1TE-NXS/main/logo.png" alt="BL@CKN1TE-NXS">
         </div>
         <div class="entering-text" id="enteringBigText">AUTHENTICATING</div>
         <div class="entering-status" id="enteringStatus">Verifying credentials...</div>
@@ -775,29 +750,65 @@
 
     <script>
         // ============================================================
-        // CONFIG
+        // THEME ENGINE
+        // ============================================================
+        const THEME_KEY = 'nexusTheme';
+        let currentTheme = localStorage.getItem(THEME_KEY) || 'system';
+
+        function applyTheme(theme) {
+            currentTheme = theme;
+            localStorage.setItem(THEME_KEY, theme);
+            const body = document.body;
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+
+            if (theme === 'system') {
+                const isLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+                body.setAttribute('data-theme', isLight ? 'light' : 'dark');
+                if(metaTheme) metaTheme.setAttribute('content', isLight ? '#f0f4f8' : '#05070d');
+            } else {
+                body.setAttribute('data-theme', theme);
+                if(metaTheme) metaTheme.setAttribute('content', theme === 'light' ? '#f0f4f8' : '#05070d');
+            }
+
+            document.querySelectorAll('.theme-option').forEach(el => {
+                el.classList.toggle('active', el.dataset.themeval === theme);
+            });
+            document.getElementById('themeMenu').classList.remove('open');
+        }
+
+        window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+            if (currentTheme === 'system') applyTheme('system');
+        });
+
+        function toggleThemeMenu(e) {
+            e.stopPropagation();
+            document.getElementById('themeMenu').classList.toggle('open');
+        }
+
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('themeMenu');
+            if (menu && !menu.contains(e.target) && !e.target.closest('.theme-gear')) {
+                menu.classList.remove('open');
+            }
+        });
+
+        applyTheme(currentTheme);
+
+        // ============================================================
+        // CONFIG & LOGIN HANDLERS
         // ============================================================
         const SESSION_KEY = 'nexusAuth';
         const SESSION_TTL = 30 * 60 * 1000;
         const DASHBOARD_URL = '/index.html';
 
-        const VALID_USERS = {
-            'Bl@ckn1te': ['0506', '7147']
-        };
+        const VALID_USERS = { 'Bl@ckn1te': ['0506', '7147'] };
 
-        // ============================================================
-        // CLEAR INPUTS ON LOAD
-        // ============================================================
         window.addEventListener('DOMContentLoaded', () => {
             const u = document.getElementById('usernameInput');
             const p = document.getElementById('passwordInput');
             if (u) u.value = '';
             if (p) p.value = '';
-            setTimeout(() => {
-                if (u) u.value = '';
-                if (p) p.value = '';
-            }, 100);
-
+            
             try {
                 let raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
                 if (raw) {
@@ -809,11 +820,27 @@
                 }
             } catch (e) {}
 
-            // Close help modal on ESC
-            document.addEventListener('keydown', (ev) => {
-                if (ev.key === 'Escape') closeHelp();
-            });
+            document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeHelp(); });
         });
+
+        // ============================================================
+        // POLL WIDGET LOGIC
+        // ============================================================
+        function selectPoll(el) {
+            document.querySelectorAll('.wa-poll-opt').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+            const text = el.querySelector('span').innerText;
+            
+            setTimeout(() => {
+                if (text === 'Join WhatsApp Channel') {
+                    window.open('https://whatsapp.com/channel/0029VavHzv259PwTIz1XxJ09/4545', '_blank');
+                } else if (text === 'Contact Support') {
+                    window.open('https://wa.me/263720033054', '_blank');
+                } else if (text === 'View Bot Features') {
+                    openHelp();
+                }
+            }, 300);
+        }
 
         // ============================================================
         // PARTICLES
@@ -891,7 +918,7 @@
         }, 3000);
 
         // ============================================================
-        // PASSWORD TOGGLE
+        // PASSWORD TOGGLE & HELP MODAL
         // ============================================================
         function togglePassword() {
             const input = document.getElementById('passwordInput');
@@ -907,18 +934,9 @@
             }
         }
 
-        // ============================================================
-        // HELP MODAL
-        // ============================================================
-        function openHelp() {
-            const m = document.getElementById('nexusHelpModal');
-            if (m) m.classList.add('open');
-        }
-        function closeHelp() {
-            const m = document.getElementById('nexusHelpModal');
-            if (m) m.classList.remove('open');
-        }
-        // Close modal when clicking outside
+        function openHelp() { document.getElementById('nexusHelpModal').classList.add('open'); }
+        function closeHelp() { document.getElementById('nexusHelpModal').classList.remove('open'); }
+        
         document.addEventListener('click', (e) => {
             const m = document.getElementById('nexusHelpModal');
             if (!m || !m.classList.contains('open')) return;
@@ -926,7 +944,7 @@
         });
 
         // ============================================================
-        // LOGIN HANDLER
+        // LOGIN HANDLER & LOADING SEQUENCE
         // ============================================================
         function handleLogin() {
             const username = document.getElementById('usernameInput').value.trim();
@@ -936,7 +954,6 @@
             const btn = document.getElementById('loginBtn');
 
             errorEl.classList.remove('show');
-
             if (!username || !password) {
                 errorEl.innerText = '❌ Username and password required';
                 errorEl.classList.add('show');
@@ -961,7 +978,6 @@
                     errorEl.classList.add('show');
                     btn.disabled = false;
                     btn.innerHTML = '<i class="fas fa-fingerprint"></i> <span>AUTHENTICATE</span>';
-
                     errorEl.style.animation = 'none';
                     void errorEl.offsetHeight;
                     errorEl.style.animation = 'shake 0.4s ease';
@@ -969,9 +985,6 @@
             }, 700);
         }
 
-        // ============================================================
-        // LOADING SEQUENCE (5 seconds → dashboard)
-        // ============================================================
         function runLoadingSequence(bigLabel) {
             const overlay = document.getElementById('enteringOverlay');
             overlay.classList.add('show');
@@ -1022,4 +1035,4 @@
         }
     </script>
 </body>
-</html>
+                                                                                            </html>
