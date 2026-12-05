@@ -846,7 +846,34 @@ class BotSession {
                         let type = Object.keys(messageContent)[0];
                         const text = (messageContent.conversation || messageContent.extendedTextMessage?.text || messageContent.imageMessage?.caption || messageContent.videoMessage?.caption || '').trim();
 
-                        // --- INTERACTIVE POLL RESPONSE HANDLING ---
+                        // --- INTERACTIVE RESPONSE HANDLING (BUTTONS & LISTS) ---
+                        if (type === 'interactiveResponseMessage') {
+                            const response = messageContent.interactiveResponseMessage;
+                            const buttonId = response.nativeFlowResponseMessage?.paramsJson ? JSON.parse(response.nativeFlowResponseMessage.paramsJson).id : null;
+                            
+                            if (buttonId) {
+                                await this.handleInteractiveResponse(from, msg, buttonId);
+                            }
+                            return; // Exit after handling interaction
+                        }
+
+                        if (type === 'buttonsResponseMessage') {
+                            const buttonId = messageContent.buttonsResponseMessage?.selectedButtonId;
+                            if (buttonId) {
+                                await this.handleInteractiveResponse(from, msg, buttonId);
+                            }
+                            return;
+                        }
+
+                        if (type === 'listResponseMessage') {
+                            const buttonId = messageContent.listResponseMessage?.singleSelectReply?.selectedRowId;
+                            if (buttonId) {
+                                await this.handleInteractiveResponse(from, msg, buttonId);
+                            }
+                            return;
+                        }
+
+                        // --- STANDARD POLL RESPONSE HANDLING (Keep for backwards compat) ---
                         if (type === 'pollCreationMessageV3' || type === 'pollCreationMessage') return; 
                         
                         let selectedOption = null;
@@ -940,7 +967,7 @@ class BotSession {
                             } catch (e) { isAdmin = false; }
                         }
 
-                        // Handle Poll Responses
+                        // Handle Poll Responses (Legacy)
                         if (selectedOption && pollId) {
                             const pollData = this.activePolls[pollId];
                             
@@ -1050,43 +1077,73 @@ class BotSession {
                                                     } catch (e2) { await this.sock.sendMessage(from, { text: menuText }); }
                                                 }
 
-                                                // Send the Interactive Poll
+                                                // Send the Interactive List
                                                 await delay(1000);
-                                                const pollMessage = await this.sock.sendMessage(from, {
-                                                    poll: {
-                                                        name: "📊 Select a Category to view commands:",
-                                                        values: [
-                                                            "1 ⚙️ User Core",
-                                                            "2 🎬 Media Vault",
-                                                            "3 🧠 AI & Synthesis",
-                                                            "4 🛠️ Utilities",
-                                                            "5 🛡️ Admin Protocols",
-                                                            "6 ⚔️ Group Warfare",
-                                                            "7 🌐 BL@CKN1TE HUB",
-                                                            "8 👑 Owner Zone"
-                                                        ],
-                                                        selectableCount: 1
+                                                const sections = [
+                                                    {
+                                                        title: "⚙️ CORE SYSTEMS",
+                                                        rows: [
+                                                            { title: "User Core", description: "AI, Ghost, Auto-Read, Prefix", id: "cat_1" },
+                                                            { title: "Admin Protocols", description: "Anti-link, Anti-call, Kick", id: "cat_5" }
+                                                        ]
+                                                    },
+                                                    {
+                                                        title: "🎬 MEDIA & AI",
+                                                        rows: [
+                                                            { title: "Media Vault", description: "Song, Video, TikTok, Insta", id: "cat_2" },
+                                                            { title: "AI Synthesis", description: "Image, TTS, Character", id: "cat_3" }
+                                                        ]
+                                                    },
+                                                    {
+                                                        title: "🌐 UTILITIES & HUB",
+                                                        rows: [
+                                                            { title: "Utilities", description: "Weather, QR, Calc, Joke", id: "cat_4" },
+                                                            { title: "BL@CKN1TE Hub", description: "Websites, Tri-Hat Tools", id: "cat_7" }
+                                                        ]
+                                                    },
+                                                    {
+                                                        title: "👑 OWNER ZONE",
+                                                        rows: [
+                                                            { title: "Owner Settings", description: "Private, Public, Premium", id: "cat_8" }
+                                                        ]
                                                     }
-                                                });
-                                                
-                                                // Track the poll so we can reply when they select
-                                                this.activePolls[pollMessage.key.id] = { type: 'menu' };
-                                                this.sendLog('Menu & Poll sent ✅', 'success');
+                                                ];
+
+                                                const listMsg = {
+                                                    text: "📊 *Select a Category* to view commands below:",
+                                                    footer: "Powered by BL@CKN1TE",
+                                                    title: "NEXUS COMMAND MATRIX",
+                                                    buttonText: "📂 View Categories",
+                                                    sections: sections
+                                                };
+
+                                                await this.sock.sendMessage(from, listMsg);
+                                                this.sendLog('Menu & List sent ✅', 'success');
                                             } catch (e) { this.sendLog('Menu error: ' + e.message, 'error'); }
                                             break;
                                         }
 
                                         case 'ping': {
-                                            const pollMessage = await this.sock.sendMessage(from, {
-                                                poll: {
-                                                    name: "⚡ 𝗟𝗜𝗩𝗘 𝗣𝗜𝗡𝗚 𝗧𝗘𝗦𝗧\n\n_Tap below to measure bot latency:_",
-                                                    values: [
-                                                        "📡 Run Live Ping"
-                                                    ],
-                                                    selectableCount: 1
-                                                }
+                                            const start = Date.now();
+                                            const sent = await this.sock.sendMessage(from, { text: '⚡ *Pinging...*' });
+                                            const latency = Date.now() - start;
+                                            const hostStr = isKatabump ? 'Katabump (Node 26)' : (isRender ? 'Render (Node 20)' : 'Local');
+                                            
+                                            // Send Interactive Buttons (Ping)
+                                            await this.sock.sendMessage(from, { 
+                                                text: `🚀 *LIVE PING RECORD*\n\n⚡ Latency: *${latency} ms*\n🌐 Server: *${hostStr}*\n📦 Node: *${process.version}*\n♾️ Uptime: *${formatUptime(Math.floor(process.uptime()))}*\n♾️ Status: *Infinite Active*`,
+                                                edit: sent.key 
                                             });
-                                            this.activePolls[pollMessage.key.id] = { type: 'ping' };
+
+                                            const pingButtons = {
+                                                text: "⚡ *Want to test again?*",
+                                                footer: "BL@CKN1TE-NXS",
+                                                buttons: [
+                                                    { buttonId: 'btn_ping_again', buttonText: { displayText: '🔄 Run Live Ping' }, type: 1 }
+                                                ],
+                                                headerType: 1
+                                            };
+                                            await this.sock.sendMessage(from, pingButtons);
                                             break;
                                         }
 
@@ -1097,26 +1154,31 @@ class BotSession {
 
                                         case 'owner': {
                                             try {
-                                                const pollMessage = await this.sock.sendMessage(from, { 
+                                                await this.sock.sendMessage(from, { 
                                                     image: { url: './owner_image.jpg' }, 
-                                                    caption: `👑 *OWNER & CONTACT INFO* 👑\n\n👤 *Name:* BL@CKN1TE\n🎩 *Alias:* The Incisive Tri-Hat Hacker\n\n_Select a category below to view details._` 
+                                                    caption: `👑 *OWNER & CONTACT INFO* 👑\n\n👤 *Name:* BL@CKN1TE\n🎩 *Alias:* The Incisive Tri-Hat Hacker\n\n_Click a button below to view details._` 
                                                 });
-                                                await delay(1000);
-                                                const contactPoll = await this.sock.sendMessage(from, {
-                                                    poll: {
-                                                        name: "📞 How would you like to contact the owner?",
-                                                        values: [
-                                                            "📱 Phone Numbers",
-                                                            "📧 Email Addresses",
-                                                            "🌐 Official Website"
-                                                        ],
-                                                        selectableCount: 1
-                                                    }
-                                                });
-                                                this.activePolls[contactPoll.key.id] = { type: 'owner' };
                                             } catch (e) {
-                                                await this.safeReply(from, msg, { text: '👑 *Owner:* BL@CKN1TE\n📱 *Numbers:* +27 75 265 8738 / +263 78 054 0231 / +263 71 479 9483 / +263 72 003 3054\n📧 *Emails:* blackn1te.trihat@gmail.com, blackn1te.incisive.trihat@gmail.com, blackn1te@protonmail.com' });
+                                                await this.sock.sendMessage(from, { 
+                                                    text: `👑 *OWNER & CONTACT INFO* 👑\n\n👤 *Name:* BL@CKN1TE\n🎩 *Alias:* The Incisive Tri-Hat Hacker\n\n_Click a button below to view details._` 
+                                                });
                                             }
+                                            
+                                            await delay(1000);
+                                            
+                                            // Send Interactive Buttons (Contact Owner)
+                                            const buttonsMsg = {
+                                                text: "📞 *How would you like to contact the owner?*",
+                                                footer: "BL@CKN1TE-NXS Support",
+                                                buttons: [
+                                                    { buttonId: 'btn_owner_phones', buttonText: { displayText: '📱 Phone Numbers' }, type: 1 },
+                                                    { buttonId: 'btn_owner_emails', buttonText: { displayText: '📧 Email Addresses' }, type: 1 },
+                                                    { buttonId: 'btn_owner_website', buttonText: { displayText: '🌐 Official Website' }, type: 1 }
+                                                ],
+                                                headerType: 1
+                                            };
+                                            
+                                            await this.sock.sendMessage(from, buttonsMsg);
                                             break;
                                         }
 
@@ -1354,33 +1416,29 @@ class BotSession {
                     }, 3000);
 
                     if (!this.lastConnectMessageTime || (Date.now() - this.lastConnectMessageTime > 60 * 60 * 1000)) {
-                        // Connection banner with WhatsApp Interactive Poll
+                        // Connection banner with WhatsApp Interactive Buttons
                         try {
-                            const bannerText = `♾️ 𝗕𝗟@𝗖𝗞𝗡𝟭𝗧𝗘-𝗡𝗫𝗦 𝗩𝟭𝟲 𝗖𝗢𝗡𝗡𝗘𝗖𝗧𝗘𝗗 ✅\n\nWelcome to the ultimate control panel.\nBot Name: *${this.userId}*\nNumber: *+${botNumClean}*\n\n_Prefixes: . / >_\n\n👇 *Click the poll below to get started!*`;
+                            const bannerText = `♾️ 𝗕𝗟@𝗖𝗞𝗡𝟭𝗧𝗘-𝗡𝗫𝗦 𝗩𝟭𝟲 𝗖𝗢𝗡𝗡𝗘𝗖𝗧𝗘𝗗 ✅\n\nWelcome to the ultimate control panel.\nBot Name: *${this.userId}*\nNumber: *+${botNumClean}*\n\n_Prefixes: . / >_\n\n👇 *Click the button below to get started!*`;
                             await this.sock.sendMessage(botNumber, { text: bannerText });
                             
                             await delay(1000);
                             
-                            const bannerPoll = await this.sock.sendMessage(botNumber, {
-                                poll: {
-                                    name: "🚀 QUICK START MENU\n\n_Select an option to interact with the bot:_",
-                                    values: [
-                                        "📖 View Command Menu",
-                                        "⚡ Test Live Ping",
-                                        "👑 Contact Owner"
-                                    ],
-                                    selectableCount: 1
-                                }
-                            });
-
-                            // Handle the poll response directly
-                            this.activePolls[bannerPoll.key.id] = { 
-                                type: 'banner',
-                                botNumber: botNumber
+                            // Send Interactive Buttons (Connection Banner)
+                            const bannerButtons = {
+                                text: "🚀 *QUICK START MENU*\n\n_Select an option to interact with the bot:_",
+                                footer: "BL@CKN1TE-NXS V16",
+                                buttons: [
+                                    { buttonId: 'btn_menu', buttonText: { displayText: '📖 View Command Menu' }, type: 1 },
+                                    { buttonId: 'btn_ping', buttonText: { displayText: '⚡ Test Live Ping' }, type: 1 },
+                                    { buttonId: 'btn_owner', buttonText: { displayText: '👑 Contact Owner' }, type: 1 }
+                                ],
+                                headerType: 1
                             };
+                            
+                            await this.sock.sendMessage(botNumber, bannerButtons);
 
                         } catch (e) {
-                            this.sendLog(`Banner poll error: ${e.message}`, 'error');
+                            this.sendLog(`Banner error: ${e.message}`, 'error');
                         }
                         this.lastConnectMessageTime = Date.now();
                     }
@@ -1391,6 +1449,55 @@ class BotSession {
             this.isInitializing = false;
             this.sendLog(`Init hiccup: ${err.message}. Auto-retrying...`, 'error');
             setTimeout(() => this.forceReconnect(5000), 5000);
+        }
+    }
+
+    // ============================================================
+    // 🚀 NEW: INTERACTIVE RESPONSE HANDLER (Buttons & Lists)
+    // ============================================================
+    async handleInteractiveResponse(from, msg, buttonId) {
+        // Handle Category List Selections
+        if (buttonId.startsWith('cat_')) {
+            const catKey = buttonId.split('_')[1];
+            if (MENU_CATEGORIES[catKey]) {
+                const catText = buildCategoryList(catKey, this);
+                await this.sock.sendMessage(from, { text: catText }, { quoted: msg });
+            }
+            return;
+        }
+
+        // Handle Quick Start Buttons
+        switch (buttonId) {
+            case 'btn_menu':
+                // Trigger the menu command directly
+                await this.sock.sendMessage(from, { text: `${this.currentPrefix}menu` }, { quoted: msg });
+                break;
+            case 'btn_ping':
+                await this.sock.sendMessage(from, { text: `${this.currentPrefix}ping` }, { quoted: msg });
+                break;
+            case 'btn_owner':
+                await this.sock.sendMessage(from, { text: `${this.currentPrefix}owner` }, { quoted: msg });
+                break;
+                
+            // Handle Owner Contact Buttons
+            case 'btn_owner_phones':
+                await this.safeReply(from, msg, { text: `👑 *OWNER NUMBERS* 👑\n\n1️⃣ +27 75 265 8738 🇿🇦\n2️⃣ +263 78 054 0231 🇿🇼\n3️⃣ +263 71 479 9483 🇿🇼 (Backup)\n4️⃣ +263 72 003 3054 🇿🇼 (New)\n\n_Tap to copy & chat._` });
+                break;
+            case 'btn_owner_emails':
+                await this.safeReply(from, msg, { text: `👑 *OWNER EMAILS* 👑\n\n📩 blackn1te.trihat@gmail.com\n📩 blackn1te.incisive.trihat@gmail.com\n📩 blackn1te@protonmail.com\n📩 blackn1te.trihathacker@gmail.com\n\n_Send an email for business inquiries._` });
+                break;
+            case 'btn_owner_website':
+                await this.safeReply(from, msg, { text: `👑 *OFFICIAL WEBSITE* 👑\n\n🔗 https://blackn1te-nxs-1.onrender.com\n\n_Visit for updates, tools, and premium access._` });
+                break;
+                
+            // Handle Ping Test Again
+            case 'btn_ping_again':
+                await this.sock.sendMessage(from, { text: `${this.currentPrefix}ping` }, { quoted: msg });
+                break;
+                
+            default:
+                this.sendLog(`Unknown interactive response: ${buttonId}`, 'warning');
+                break;
         }
     }
 }
