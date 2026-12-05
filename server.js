@@ -465,7 +465,8 @@ const PUBLIC_MENU_COMMANDS = new Set([
 function buildBeautifulMenu(session, botData, customName) {
     const access = session.isPublic ? '🌍 Public' : '🔒 Private';
     const prefix = session.currentPrefix || '.';
-    return `👋 *BL@CKN1TE-NXS*\n*Your WhatsApp assistant*\n\nHi ${customName || 'there'} — I’m ready to help.\n🟢 Online  ·  ${access}\n\nChoose a category below to browse commands. Tap a command to open it; if it needs details, send them when prompted.\n\n_Quick access: ${prefix}ping  ·  ${prefix}owner  ·  ${prefix}alive_`;
+    const categoryNames = Object.values(MENU_CATEGORIES).map(category => category.title).join('  ·  ');
+    return `👋 *BL@CKN1TE-NXS*\n*Your WhatsApp assistant*\n\nHi ${customName || 'there'} — I’m ready to help.\n🟢 Online  ·  ${access}\n\n*Categories:* ${categoryNames}\n\nTap *Choose a category* below to open its command list.\n_Quick access: ${prefix}ping  ·  ${prefix}owner  ·  ${prefix}alive_`;
 }
 
 function buildCategoryPicker(menuText = '👋 *BL@CKN1TE-NXS*\nChoose a category to see its commands.') {
@@ -486,9 +487,7 @@ function buildCategoryPicker(menuText = '👋 *BL@CKN1TE-NXS*\nChoose a category
                         }))
                     }]
                 })
-            },
-            { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '⚡ Ping', id: 'btn_ping' }) },
-            { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '👑 Owner', id: 'btn_owner' }) }
+            }
         ]
     };
 }
@@ -1024,10 +1023,13 @@ class BotSession {
                                         case 'cmnds': {
                                             try {
                                                 const customName = botData.userNames[this.userId] || msg.pushName || 'there';
+                                                await this.sock.sendMessage(from, {
+                                                    text: buildBeautifulMenu(this, botData, customName)
+                                                }, { quoted: msg });
                                                 await sendWhatsAppInteractiveMessage(
                                                     this.sock,
                                                     from,
-                                                    buildCategoryPicker(buildBeautifulMenu(this, botData, customName)),
+                                                    buildCategoryPicker(),
                                                     { quoted: msg, prefix: this.currentPrefix }
                                                 );
                                                 this.sendLog('WhatsApp category menu sent', 'success');
@@ -1363,6 +1365,9 @@ class BotSession {
                                     { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '👑 Owner', id: 'btn_owner' }) }
                                 ]
                             };
+                            await this.sock.sendMessage(botNumber, {
+                                text: `👋 *BL@CKN1TE-NXS V16 is connected*\n\n📱 +${botNumClean}\n${this.isPublic ? '🌍 Public mode' : '🔒 Private mode'}\n\nType ${this.currentPrefix}menu to view all categories.`
+                            });
                             await sendWhatsAppInteractiveMessage(this.sock, botNumber, bannerButtons, { prefix: this.currentPrefix });
 
 
@@ -1922,3 +1927,4 @@ process.on('SIGTERM', () => {
 process.on('SIGINT', () => {
     console.log('♾️ [SIGINT] Ignored — staying alive');
 });
+h
