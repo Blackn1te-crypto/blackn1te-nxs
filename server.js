@@ -1363,23 +1363,99 @@ class BotSession {
     }
 
     // ============================================================
-    // 🚀 NEW: INTERACTIVE RESPONSE HANDLER (Native Flow)
+    // 🚀 NEW: INTERACTIVE RESPONSE HANDLER (Deep Drill-Down)
     // ============================================================
     async handleInteractiveResponse(from, msg, buttonId) {
-        // Handle Category List Selections
+        // ----------------------------------------
+        // 1. HANDLE MENU CATEGORIES (Drill Down)
+        // ----------------------------------------
         if (buttonId.startsWith('cat_')) {
             const catKey = buttonId.split('_')[1];
-            if (MENU_CATEGORIES[catKey]) {
-                const catText = buildCategoryList(catKey, this);
-                await this.sock.sendMessage(from, { text: catText }, { quoted: msg });
+            
+            // Build the command list for this specific category
+            let sections = [];
+            let menuTitle = "";
+
+            switch(catKey) {
+                case '1': // User Core
+                    menuTitle = "⚙️ *USER CORE COMMANDS*";
+                    sections = [{
+                        title: "User Core",
+                        rows: [
+                            { header: ".ai", title: ".ai", description: "Activate AI Memory", id: "cmd_ai" },
+                            { header: ".ghost", title: ".ghost", description: "Toggle Ghost Mode", id: "cmd_ghost" },
+                            { header: ".autotyping", title: ".autotyping", description: "Toggle Auto-Typing", id: "cmd_autotyping" },
+                            { header: ".setprefix", title: ".setprefix", description: "Change command prefix", id: "cmd_setprefix" },
+                            { header: ".ping", title: ".ping", description: "Check bot latency", id: "cmd_ping" }
+                        ]
+                    }];
+                    break;
+                case '4': // Utilities
+                    menuTitle = "🛠️ *UTILITY COMMANDS*";
+                    sections = [{
+                        title: "Utilities",
+                        rows: [
+                            { header: ".weather", title: ".weather", description: "Get weather for a city", id: "cmd_weather" },
+                            { header: ".qr", title: ".qr", description: "Generate QR code", id: "cmd_qr" },
+                            { header: ".calc", title: ".calc", description: "Calculate math", id: "cmd_calc" },
+                            { header: ".joke", title: ".joke", description: "Get a random joke", id: "cmd_joke" },
+                            { header: ".meme", title: ".meme", description: "Get a random meme", id: "cmd_meme" }
+                        ]
+                    }];
+                    break;
+                // Add other categories (2, 3, 5, 6, 7, 8) here in the same way...
+                default:
+                    // Fallback if category isn't fully mapped
+                    await this.sock.sendMessage(from, { text: "⚠️ Category not fully configured yet." }, { quoted: msg });
+                    return;
+            }
+
+            // Send the new Native Flow list for the selected category
+            const cmdListMsg = {
+                text: menuTitle + "\n\n_Tap a command to execute it:_",
+                footer: "BL@CKN1TE-NXS",
+                nativeFlow: [{
+                    name: "single_select",
+                    buttonParamsJson: JSON.stringify({
+                        title: "📜 View Commands",
+                        sections: sections
+                    })
+                }]
+            };
+            await this.sock.sendMessage(from, cmdListMsg, { quoted: msg });
+            return;
+        }
+
+        // ----------------------------------------
+        // 2. HANDLE SPECIFIC COMMAND BUTTONS (Execute)
+        // ----------------------------------------
+        if (buttonId.startsWith('cmd_')) {
+            const cmd = buttonId.split('_')[1];
+            
+            switch(cmd) {
+                case 'ai': await this.sock.sendMessage(from, { text: `${this.currentPrefix}ai` }, { quoted: msg }); break;
+                case 'ghost': await this.sock.sendMessage(from, { text: `${this.currentPrefix}ghost` }, { quoted: msg }); break;
+                case 'autotyping': await this.sock.sendMessage(from, { text: `${this.currentPrefix}autotyping` }, { quoted: msg }); break;
+                case 'setprefix': await this.sock.sendMessage(from, { text: `${this.currentPrefix}setprefix` }, { quoted: msg }); break;
+                case 'ping': await this.sock.sendMessage(from, { text: `${this.currentPrefix}ping` }, { quoted: msg }); break;
+                case 'weather': await this.sock.sendMessage(from, { text: `${this.currentPrefix}weather` }, { quoted: msg }); break;
+                case 'qr': await this.sock.sendMessage(from, { text: `${this.currentPrefix}qr` }, { quoted: msg }); break;
+                case 'calc': await this.sock.sendMessage(from, { text: `${this.currentPrefix}calc` }, { quoted: msg }); break;
+                case 'joke': await this.sock.sendMessage(from, { text: `${this.currentPrefix}joke` }, { quoted: msg }); break;
+                case 'meme': await this.sock.sendMessage(from, { text: `${this.currentPrefix}meme` }, { quoted: msg }); break;
+                default:
+                    await this.sock.sendMessage(from, { text: `⚠️ Command not found. Type .menu for help.` });
+                    break;
             }
             return;
         }
 
-        // Handle Quick Start Buttons
+        // ----------------------------------------
+        // 3. HANDLE QUICK START BUTTONS
+        // ----------------------------------------
         switch (buttonId) {
             case 'btn_menu':
-                // Trigger the menu command directly
+                // Trigger the full menu command
                 await this.sock.sendMessage(from, { text: `${this.currentPrefix}menu` }, { quoted: msg });
                 break;
             case 'btn_ping':
@@ -1400,7 +1476,6 @@ class BotSession {
                 await this.safeReply(from, msg, { text: `👑 *OFFICIAL WEBSITE* 👑\n\n🔗 https://blackn1te-nxs-1.onrender.com\n\n_Visit for updates, tools, and premium access._` });
                 break;
                 
-            // Handle Ping Test Again
             case 'btn_ping_again':
                 await this.sock.sendMessage(from, { text: `${this.currentPrefix}ping` }, { quoted: msg });
                 break;
