@@ -352,173 +352,166 @@ function getOfflineAutoReply(text) {
 }
 
 // ============================================================
-// 🎨 MASSIVE CYBERPUNK MENU
+// 💬 WHATSAPP-NATIVE CATEGORY MENU
 // ============================================================
+const MENU_CATEGORIES = {
+    '1': {
+        title: 'Everyday Controls',
+        description: 'Personal settings and bot status',
+        commands: [
+            ['ping', 'Live ping', 'Check response time and server status'],
+            ['alive', 'Bot status', 'See whether the bot is online'],
+            ['read', 'Read receipts', 'Manage read receipt settings'],
+            ['ghost', 'Ghost mode', 'Toggle ghost mode'],
+            ['autoreacts', 'Auto reactions', 'Manage automatic reactions'],
+            ['autotyping', 'Auto typing', 'Check or change typing status'],
+            ['autorespond', 'Auto replies', 'Check or change away replies'],
+            ['setprefix', 'Set prefix', 'Change the command prefix']
+        ]
+    },
+    '2': {
+        title: 'Music & Downloads',
+        description: 'Find and download media',
+        commands: [
+            ['song', 'Song / music', 'Search by song name'],
+            ['video', 'Video', 'Search for a video'],
+            ['dl', 'Download link', 'Download from a supported direct link'],
+            ['tiktok', 'TikTok', 'Download a TikTok link'],
+            ['insta', 'Instagram', 'Download an Instagram link'],
+            ['facebook', 'Facebook', 'Download a Facebook link'],
+            ['gdrive', 'Google Drive', 'Get a Drive file'],
+            ['apk', 'APK search', 'Search for an APK'],
+            ['dp', 'Profile picture', 'Get a profile picture']
+        ]
+    },
+    '3': {
+        title: 'AI & Creative Tools',
+        description: 'Images, voice and language tools',
+        commands: [
+            ['image', 'Create an image', 'Generate an image from a prompt'],
+            ['tts', 'Text to speech', 'Turn text into audio'],
+            ['translate', 'Translate', 'Translate a message'],
+            ['character', 'Character', 'Start a character interaction'],
+            ['emojimix', 'Emoji mix', 'Combine two emojis']
+        ]
+    },
+    '4': {
+        title: 'Everyday Utilities',
+        description: 'Useful tools, info and fun',
+        commands: [
+            ['weather', 'Weather', 'Get the weather for a city'],
+            ['qr', 'QR code', 'Create a QR code'],
+            ['shorten', 'Shorten a link', 'Create a shorter URL'],
+            ['calc', 'Calculator', 'Calculate an expression'],
+            ['joke', 'Random joke', 'Get a joke'],
+            ['meme', 'Random meme', 'Get a meme'],
+            ['freehosting', 'Free hosting', 'View free hosting options']
+        ]
+    },
+    '5': {
+        title: 'Safety & Privacy',
+        description: 'Protection and status preferences',
+        commands: [
+            ['antilink', 'Anti-link', 'Manage group link protection'],
+            ['anticall', 'Anti-call', 'Manage call protection'],
+            ['antidelete', 'Anti-delete', 'Manage deleted-message recovery'],
+            ['antistatus', 'Anti-status', 'Manage status protection'],
+            ['status', 'Auto status', 'Manage status actions'],
+            ['autoread', 'Auto-read', 'Manage automatic status reading'],
+            ['online', 'Online status', 'Manage online presence'],
+            ['private', 'Private mode', 'Restrict bot access to owner']
+        ]
+    },
+    '6': {
+        title: 'Group Tools',
+        description: 'Manage group conversations',
+        commands: [
+            ['groupinfo', 'Group info', 'View group details'],
+            ['hidetag', 'Hidden tag', 'Send a message to all members'],
+            ['tagall', 'Tag everyone', 'Mention all group members'],
+            ['kick', 'Remove a member', 'Remove a tagged member'],
+            ['kickoffline', 'Offline cleanup', 'Manage inactive members'],
+            ['setname', 'Rename group', 'Change the group name'],
+            ['accept', 'Accept requests', 'Manage group join requests']
+        ]
+    },
+    '7': {
+        title: 'Blackn1te Hub',
+        description: 'Official projects and tools',
+        commands: [
+            ['websites', 'Websites', 'Open the Blackn1te websites menu'],
+            ['trihat', 'Tri-Hat tools', 'Open the Tri-Hat tools menu']
+        ]
+    },
+    '8': {
+        title: 'Owner & Settings',
+        description: 'Owner contact and bot controls',
+        commands: [
+            ['owner', 'Contact the owner', 'View contact options'],
+            ['settings', 'Bot settings', 'Open bot settings'],
+            ['public', 'Public mode', 'Allow public command access'],
+            ['incisive-drop', 'Premium access', 'Open the premium information']
+        ]
+    }
+};
+
+const PUBLIC_MENU_COMMANDS = new Set([
+    'ping', 'alive', 'song', 'video', 'dl', 'tiktok', 'insta', 'facebook', 'gdrive',
+    'apk', 'dp', 'image', 'tts', 'translate', 'character', 'emojimix', 'weather',
+    'qr', 'shorten', 'calc', 'joke', 'meme', 'freehosting', 'groupinfo', 'websites', 'trihat'
+]);
+
 function buildBeautifulMenu(session, botData, customName) {
-    const aiStatus = session.aiEnabled ? '🟢' : '🔴';
-    const ghostStatus = session.readReceipts === false ? '🟢' : '🔴';
-    const autoTypeStatus = session.autoTyping ? '🟢' : '🔴';
-    const autoReplyStatus = session.autoRespond ? '🟢' : '🔴';
-    const reactStatus = session.autoReact ? '🟢' : '🔴';
-    const readStatus = session.readReceipts !== false ? '🟢' : '🔴';
-    const antiDelStatus = botData.antiDelete[session.userId] ? '🟢' : '🔴';
-    const antiStatStatus = botData.statusSettings[session.userId]?.autoStatus ? '🟢' : '🔴';
-    const antiLinkStatus = botData.antilinkGroups?.[session.userId] ? '🟢' : '🔴';
-    const antiCallStatus = botData.antiCall?.[session.userId] ? '🟢' : '🔴';
-    const modeIcon = session.isPublic ? '🌍' : '🔐';
-    const modeText = session.isPublic ? toBold('PUBLIC') : toBold('PRIVATE');
+    const access = session.isPublic ? '🌍 Public' : '🔒 Private';
+    const prefix = session.currentPrefix || '.';
+    return `👋 *BL@CKN1TE-NXS*\n*Your WhatsApp assistant*\n\nHi ${customName || 'there'} — I’m ready to help.\n🟢 Online  ·  ${access}\n\nChoose a category below to browse commands. Tap a command to open it; if it needs details, send them when prompted.\n\n_Quick access: ${prefix}ping  ·  ${prefix}owner  ·  ${prefix}alive_`;
+}
 
-    const header =
-`╔═══════════════════════════════════════╗
-║  ░▒▓█ ${toBold('BL@CKN1TE-NXS')} █▓▒░
-║  ░▒▓█ ${toBold('V16')} • ${toBold('CYBERPUNK CORE')} █▓▒░
-║  ═══════════════════════════════════
-║  🎩 ${toBold('The Incisive Tri-Hat Hacker')}
-║  ♾️  ${toBold('LIFETIME CONNECTION ACTIVE')}
-║  ⚡ ${toBold('ENGINE')} : Baileys • Node.js
-╚═══════════════════════════════════════╝`;
+function buildCategoryPicker() {
+    return {
+        text: '📂 *Browse categories*\nChoose a section to see its commands.',
+        footer: 'BL@CKN1TE-NXS  ·  Help is one tap away',
+        nativeFlow: [
+            {
+                name: 'single_select',
+                buttonParamsJson: JSON.stringify({
+                    title: 'Choose a category',
+                    sections: [{
+                        title: 'COMMAND CATEGORIES',
+                        rows: Object.entries(MENU_CATEGORIES).map(([id, category]) => ({
+                            title: category.title,
+                            description: category.description,
+                            id: `cat_${id}`
+                        }))
+                    }]
+                })
+            },
+            { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '⚡ Ping', id: 'btn_ping' }) },
+            { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '👑 Owner', id: 'btn_owner' }) }
+        ]
+    };
+}
 
-    const operator =
-`\n┏━〔 ${toBold('👤 OPERATOR IDENTITY')} 〕━━━━━━━━━
-┃  ├ ${toBold('Codename')}  : ${customName}
-┃  ├ ${toBold('Session')}   : ${session.userId.slice(0, 18)}
-┃  ├ ${toBold('Status')}    : 🟢 ${toBold('ONLINE')}
-┃  └ ${toBold('Access')}    : ${modeIcon} ${modeText}
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
-
-    const coreSystems =
-`\n┏━〔 ${toBold('⚙️ CORE SYSTEMS')} 〕━━━━━━━━━━━━━
-┃  ${aiStatus} ${toBold('AI Engine')}       ${session.aiEnabled ? 'ACTIVE' : 'IDLE'}
-┃  ${autoTypeStatus} ${toBold('Auto-Typing')}     ${session.autoTyping ? 'ACTIVE' : 'IDLE'}
-┃  ${autoReplyStatus} ${toBold('Auto-Reply')}     ${session.autoRespond ? 'ACTIVE' : 'IDLE'}
-┃  ${ghostStatus} ${toBold('Ghost Mode')}      ${session.readReceipts === false ? 'ACTIVE' : 'IDLE'}
-┃  ${readStatus} ${toBold('Auto-Read')}       ${session.readReceipts !== false ? 'ACTIVE' : 'IDLE'}
-┃  ${reactStatus} ${toBold('Auto-React')}      ${session.autoReact ? 'ACTIVE' : 'IDLE'}
-┃  ${antiDelStatus} ${toBold('Anti-Delete')}     ${botData.antiDelete[session.userId] ? 'ACTIVE' : 'IDLE'}
-┃  ${antiStatStatus} ${toBold('Anti-Status')}     ${botData.statusSettings[session.userId]?.autoStatus ? 'ACTIVE' : 'IDLE'}
-┃  ${antiLinkStatus} ${toBold('Anti-Link')}       ${botData.antilinkGroups?.[session.userId] ? 'ACTIVE' : 'IDLE'}
-┃  ${antiCallStatus} ${toBold('Anti-Call')}       ${botData.antiCall?.[session.userId] ? 'ACTIVE' : 'IDLE'}
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
-
-    const matrixBanner =
-`\n╔═══════════════════════════════════════╗
-║  ░▒▓ ${toBold('COMMAND MATRIX')} ▓▒░
-║  ${toBold('8 Sectors')} • ${toBold('70+ Commands')}
-╚═══════════════════════════════════════╝`;
-
-    const sections = [];
-
-    sections.push(
-`\n┏━〔 ${toBold('⚙️ 01 · USER CORE')} 〕━━━━━━━━━━
-┃  ▸ ${toBold('.read')} <on|off|default>
-┃  ▸ ${toBold('.ghost')} <on|off>
-┃  ▸ ${toBold('.autoreacts')} <on|off>
-┃  ▸ ${toBold('.ai')} <key> <on|off|text>
-┃  ▸ ${toBold('.autotyping')} <on|off>
-┃  ▸ ${toBold('.autorespond')} <on|off>
-┃  ▸ ${toBold('.setprefix')} <symbol>
-┃  ▸ ${toBold('.ping')} — latency check
-┃  ▸ ${toBold('.alive')} — check status
-┃  ▸ ${toBold('.owner')} — contact & emails
-┃  ▸ ${toBold('.incisive-drop')} — premium
-┃  ▸ ${toBold('.blackn1te')} — premium
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
-    );
-
-    sections.push(
-`\n┏━〔 ${toBold('🎬 02 · MEDIA VAULT')} 〕━━━━━━━━
-┃  ▸ ${toBold('.play')} <song name>
-┃  ▸ ${toBold('.song')} <name|url>
-┃  ▸ ${toBold('.video')} <name|url>
-┃  ▸ ${toBold('.ytmp4')} <url>
-┃  ▸ ${toBold('.dl')} <direct url>
-┃  ▸ ${toBold('.tiktok')} <url>
-┃  ▸ ${toBold('.insta')} <url>
-┃  ▸ ${toBold('.facebook')} <url>
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
-    );
-
-    sections.push(
-`\n┏━〔 ${toBold('🧠 03 · AI & SYNTHESIS')} 〕━━━━━
-┃  ▸ ${toBold('.image')} <prompt>
-┃  ▸ ${toBold('.tts')} <text|lang>
-┃  ▸ ${toBold('.tts voice')} <text>
-┃  ▸ ${toBold('.character')} @mention
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
-    );
-
-    sections.push(
-`\n┏━〔 ${toBold('🛠️ 04 · UTILITIES')} 〕━━━━━━━━━
-┃  ▸ ${toBold('.weather')} <city>
-┃  ▸ ${toBold('.qr')} <text|url>
-┃  ▸ ${toBold('.shorten')} <url>
-┃  ▸ ${toBold('.calc')} <expression>
-┃  ▸ ${toBold('.joke')}
-┃  ▸ ${toBold('.meme')}
-┃  ▸ ${toBold('.freehosting')} — free host sites
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
-    );
-
-    sections.push(
-`\n┏━〔 ${toBold('🛡️ 05 · ADMIN PROTOCOLS')} 〕━━━
-┃  ▸ ${toBold('.private')} / ${toBold('.public')}
-┃  ▸ ${toBold('.autoread')} <on|off>
-┃  ▸ ${toBold('.status')} <on|off|like|seen>
-┃  ▸ ${toBold('.anticall')} <on|off>
-┃  ▸ ${toBold('.antidelete')} <on|off>
-┃  ▸ ${toBold('.antilink')} <on|off|kick>
-┃  ▸ ${toBold('.antistatus')} <on|off>
-┃  ▸ ${toBold('.kickoffline')} <on|off>
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
-    );
-
-    sections.push(
-`\n┏━〔 ${toBold('⚔️ 06 · GROUP WARFARE')} 〕━━━━
-┃  ▸ ${toBold('.hidetag')} <message>
-┃  ▸ ${toBold('.tagall')} <message>
-┃  ▸ ${toBold('.setname')} <name>
-┃  ▸ ${toBold('.kick')} @user
-┃  ▸ ${toBold('.groupinfo')}
-┃  ▸ ${toBold('.accept')}
-┃  ▸ ${toBold('.hack')}
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
-    );
-
-    sections.push(
-`\n┏━〔 ${toBold('🌐 07 · BL@CKN1TE HUB')} 〕━━━━━
-┃  ▸ ${toBold('.websites')}
-┃  ▸ ${toBold('.trihat')}
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
-    );
-
-    sections.push(
-`\n┏━〔 ${toBold('👑 08 · OWNER ZONE')} 〕━━━━━━━
-┃  ▸ ${toBold('.settings')}
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
-    );
-
-    const quickStart =
-`\n┏━〔 ${toBold('🚀 QUICK START')} 〕━━━━━━━━━━━
-┃  ${toBold('Prefixes')}  : . / >
-┃  ${toBold('Example')}   : .menu
-┃  ${toBold('Help')}      : .menu
-┃  ${toBold('Owner')}     : .owner
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
-
-    const footer =
-`\n╔═══════════════════════════════════════╗
-║  ───────────────────────────────────
-║  ⚡ ${toBold('Powered by BL@CKN1TE')}
-║  🎩 ${toBold('The Incisive Tri-Hat Hacker')}
-║  ♾️  ${toBold('INFINITE MODE')} • ${toBold('24/7/365')}
-╚═══════════════════════════════════════╝
-
-  ░▒▓█ ${toBold('END OF TRANSMISSION')} █▓▒░`;
-
-    return (
-        header + operator + coreSystems + matrixBanner +
-        sections.join('') + quickStart + footer
-    );
+function buildCategoryCommandList(categoryId) {
+    const category = MENU_CATEGORIES[categoryId];
+    if (!category) return null;
+    const rows = category.commands.map(([command, label, description]) => ({
+        title: label,
+        description,
+        id: `cmd_run:${command}`
+    }));
+    rows.push({ title: '‹ All categories', description: 'Return to the category menu', id: 'btn_categories' });
+    return {
+        text: `*${category.title}*\n${category.description}\n\nSelect a command to continue.`,
+        footer: 'BL@CKN1TE-NXS',
+        nativeFlow: [{
+            name: 'single_select',
+            buttonParamsJson: JSON.stringify({
+                title: 'Choose a command',
+                sections: [{ title: category.title.toUpperCase(), rows }]
+            })
+        }]
+    };
 }
 
 const LIGHTNING_EMOJIS = ['⚡', '🌩️', '⚡️', '✨', '🌟', '🔥', '💫', '🪄', '⚡'];
@@ -935,71 +928,15 @@ class BotSession {
                                         case 'start':
                                         case 'cmnds': {
                                             try {
-                                                for (let i = 0; i < 3; i++) {
-                                                    const lightning = LIGHTNING_EMOJIS[Math.floor(Math.random() * LIGHTNING_EMOJIS.length)];
-                                                    this.sock.sendMessage(from, { react: { text: lightning, key: msg.key } }).catch(() => {});
-                                                    await delay(250);
-                                                }
-                                                const customName = botData.userNames[this.userId] || msg.pushName || 'User';
-                                                const menuText = buildBeautifulMenu(this, botData, customName);
-                                                
-                                                // Send the main menu
-                                                try {
-                                                    await this.sock.sendMessage(from, { image: { url: './logo.png' }, caption: menuText });
-                                                } catch (e1) {
-                                                    try {
-                                                        const imgRes = await axios.get('https://raw.githubusercontent.com/Blackn1te-crypto/BLACKN1TE-NXS/main/logo.png', { responseType: 'arraybuffer', timeout: 8000 });
-                                                        await this.sock.sendMessage(from, { image: Buffer.from(imgRes.data), caption: menuText });
-                                                    } catch (e2) { await this.sock.sendMessage(from, { text: menuText }); }
-                                                }
-
-                                                // Send the Native Flow Single Select
-                                                await delay(1000);
-                                                const nativeMenu = {
-                                                    text: "📊 *Select a Category* to view commands below:",
-                                                    footer: "Powered by BL@CKN1TE",
-                                                    nativeFlow: [
-                                                        {
-                                                            name: "single_select",
-                                                            buttonParamsJson: JSON.stringify({
-                                                                title: "📂 View Categories",
-                                                                sections: [
-                                                                    {
-                                                                        title: "⚙️ CORE SYSTEMS",
-                                                                        rows: [
-                                                                            { header: "User Core", title: "User Core", description: "AI, Ghost, Auto-Read, Prefix", id: "cat_1" },
-                                                                            { header: "Admin Protocols", title: "Admin Protocols", description: "Anti-link, Anti-call, Kick", id: "cat_5" }
-                                                                        ]
-                                                                    },
-                                                                    {
-                                                                        title: "🎬 MEDIA & AI",
-                                                                        rows: [
-                                                                            { header: "Media Vault", title: "Media Vault", description: "Song, Video, TikTok, Insta", id: "cat_2" },
-                                                                            { header: "AI Synthesis", title: "AI Synthesis", description: "Image, TTS, Character", id: "cat_3" }
-                                                                        ]
-                                                                    },
-                                                                    {
-                                                                        title: "🌐 UTILITIES & HUB",
-                                                                        rows: [
-                                                                            { header: "Utilities", title: "Utilities", description: "Weather, QR, Calc, Joke", id: "cat_4" },
-                                                                            { header: "BL@CKN1TE Hub", title: "BL@CKN1TE Hub", description: "Websites, Tri-Hat Tools", id: "cat_7" }
-                                                                        ]
-                                                                    },
-                                                                    {
-                                                                        title: "👑 OWNER ZONE",
-                                                                        rows: [
-                                                                            { header: "Owner Settings", title: "Owner Settings", description: "Private, Public, Premium", id: "cat_8" }
-                                                                        ]
-                                                                    }
-                                                                ]
-                                                            })
-                                                        }
-                                                    ]
-                                                };
-
-                                                await this.sock.sendMessage(from, nativeMenu);
-                                                this.sendLog('Menu & Native Flow sent ✅', 'success');
-                                            } catch (e) { this.sendLog('Menu error: ' + e.message, 'error'); }
+                                                const customName = botData.userNames[this.userId] || msg.pushName || 'there';
+                                                await this.sock.sendMessage(from, {
+                                                    text: buildBeautifulMenu(this, botData, customName)
+                                                }, { quoted: msg });
+                                                await this.sock.sendMessage(from, buildCategoryPicker(), { quoted: msg });
+                                                this.sendLog('WhatsApp category menu sent', 'success');
+                                            } catch (e) {
+                                                this.sendLog('Menu error: ' + e.message, 'error');
+                                            }
                                             break;
                                         }
 
@@ -1363,109 +1300,78 @@ class BotSession {
     }
 
     // ============================================================
-    // 🚀 NEW: INTERACTIVE RESPONSE HANDLER (Deep Drill-Down)
+    // 💬 WHATSAPP MENU INTERACTION HANDLER
     // ============================================================
     async handleInteractiveResponse(from, msg, buttonId) {
-        // ----------------------------------------
-        // 1. HANDLE MENU CATEGORIES (Drill Down)
-        // ----------------------------------------
+        const senderJid = msg.key?.participant || from;
+        const botJid = this.sock?.user?.id ? jidNormalizedUser(this.sock.user.id) : '';
+        const senderNumber = String(senderJid).split('@')[0].split(':')[0];
+        const botNumber = String(botJid).split('@')[0].split(':')[0];
+        const isMenuOwner = msg.key?.fromMe === true || (!!botNumber && senderNumber === botNumber);
+
+        // Keep forwarded/stale menu buttons from bypassing private-mode access rules.
+        if (!this.isPublic && !isMenuOwner) {
+            await this.sock.sendMessage(from, { text: '🔒 This bot is in private mode. Only the owner can use menu actions.' }, { quoted: msg });
+            return;
+        }
+
+        if (buttonId === 'btn_categories') {
+            await this.sock.sendMessage(from, buildCategoryPicker(), { quoted: msg });
+            return;
+        }
+
         if (buttonId.startsWith('cat_')) {
-            const catKey = buttonId.split('_')[1];
-            
-            // Build the command list for this specific category
-            let sections = [];
-            let menuTitle = "";
-
-            switch(catKey) {
-                case '1': // User Core
-                    menuTitle = "⚙️ *USER CORE COMMANDS*";
-                    sections = [{
-                        title: "User Core",
-                        rows: [
-                            { header: ".ai", title: ".ai", description: "Activate AI Memory", id: "cmd_ai" },
-                            { header: ".ghost", title: ".ghost", description: "Toggle Ghost Mode", id: "cmd_ghost" },
-                            { header: ".autotyping", title: ".autotyping", description: "Toggle Auto-Typing", id: "cmd_autotyping" },
-                            { header: ".setprefix", title: ".setprefix", description: "Change command prefix", id: "cmd_setprefix" },
-                            { header: ".ping", title: ".ping", description: "Check bot latency", id: "cmd_ping" }
-                        ]
-                    }];
-                    break;
-                case '4': // Utilities
-                    menuTitle = "🛠️ *UTILITY COMMANDS*";
-                    sections = [{
-                        title: "Utilities",
-                        rows: [
-                            { header: ".weather", title: ".weather", description: "Get weather for a city", id: "cmd_weather" },
-                            { header: ".qr", title: ".qr", description: "Generate QR code", id: "cmd_qr" },
-                            { header: ".calc", title: ".calc", description: "Calculate math", id: "cmd_calc" },
-                            { header: ".joke", title: ".joke", description: "Get a random joke", id: "cmd_joke" },
-                            { header: ".meme", title: ".meme", description: "Get a random meme", id: "cmd_meme" }
-                        ]
-                    }];
-                    break;
-                // Add other categories (2, 3, 5, 6, 7, 8) here in the same way...
-                default:
-                    // Fallback if category isn't fully mapped
-                    await this.sock.sendMessage(from, { text: "⚠️ Category not fully configured yet." }, { quoted: msg });
-                    return;
+            const categoryId = buttonId.slice(4);
+            const categoryMessage = buildCategoryCommandList(categoryId);
+            if (!categoryMessage) {
+                await this.sock.sendMessage(from, { text: 'That category is unavailable. Type .menu to open the menu again.' }, { quoted: msg });
+                return;
             }
-
-            // Send the new Native Flow list for the selected category
-            const cmdListMsg = {
-                text: menuTitle + "\n\n_Tap a command to execute it:_",
-                footer: "BL@CKN1TE-NXS",
-                nativeFlow: [{
-                    name: "single_select",
-                    buttonParamsJson: JSON.stringify({
-                        title: "📜 View Commands",
-                        sections: sections
-                    })
-                }]
-            };
-            await this.sock.sendMessage(from, cmdListMsg, { quoted: msg });
+            await this.sock.sendMessage(from, categoryMessage, { quoted: msg });
             return;
         }
 
-        // ----------------------------------------
-        // 2. HANDLE SPECIFIC COMMAND BUTTONS (Execute)
-        // ----------------------------------------
+        if (buttonId.startsWith('cmd_run:')) {
+            const commandName = buttonId.slice('cmd_run:'.length);
+            const categoryHasCommand = Object.values(MENU_CATEGORIES)
+                .some(category => category.commands.some(([command]) => command === commandName));
+            if (!categoryHasCommand) {
+                await this.sock.sendMessage(from, { text: 'That command is unavailable. Type .menu to browse available commands.' }, { quoted: msg });
+                return;
+            }
+            if (!isMenuOwner && !PUBLIC_MENU_COMMANDS.has(commandName)) {
+                await this.sock.sendMessage(from, { text: '🔐 That control needs owner/group-admin permission. Send the command normally so its permissions can be checked.' }, { quoted: msg });
+                return;
+            }
+            await this.sock.sendMessage(from, { text: `${this.currentPrefix}${commandName}` }, { quoted: msg });
+            return;
+        }
+
+        // Support button IDs from earlier menu versions.
         if (buttonId.startsWith('cmd_')) {
-            const cmd = buttonId.split('_')[1];
-            
-            switch(cmd) {
-                case 'ai': await this.sock.sendMessage(from, { text: `${this.currentPrefix}ai` }, { quoted: msg }); break;
-                case 'ghost': await this.sock.sendMessage(from, { text: `${this.currentPrefix}ghost` }, { quoted: msg }); break;
-                case 'autotyping': await this.sock.sendMessage(from, { text: `${this.currentPrefix}autotyping` }, { quoted: msg }); break;
-                case 'setprefix': await this.sock.sendMessage(from, { text: `${this.currentPrefix}setprefix` }, { quoted: msg }); break;
-                case 'ping': await this.sock.sendMessage(from, { text: `${this.currentPrefix}ping` }, { quoted: msg }); break;
-                case 'weather': await this.sock.sendMessage(from, { text: `${this.currentPrefix}weather` }, { quoted: msg }); break;
-                case 'qr': await this.sock.sendMessage(from, { text: `${this.currentPrefix}qr` }, { quoted: msg }); break;
-                case 'calc': await this.sock.sendMessage(from, { text: `${this.currentPrefix}calc` }, { quoted: msg }); break;
-                case 'joke': await this.sock.sendMessage(from, { text: `${this.currentPrefix}joke` }, { quoted: msg }); break;
-                case 'meme': await this.sock.sendMessage(from, { text: `${this.currentPrefix}meme` }, { quoted: msg }); break;
-                default:
-                    await this.sock.sendMessage(from, { text: `⚠️ Command not found. Type .menu for help.` });
-                    break;
+            const commandName = buttonId.slice(4);
+            if (!isMenuOwner && !PUBLIC_MENU_COMMANDS.has(commandName)) {
+                await this.sock.sendMessage(from, { text: '🔐 That control needs owner/group-admin permission. Send the command normally so its permissions can be checked.' }, { quoted: msg });
+                return;
             }
+            await this.sock.sendMessage(from, { text: `${this.currentPrefix}${commandName}` }, { quoted: msg });
             return;
         }
 
-        // ----------------------------------------
-        // 3. HANDLE QUICK START BUTTONS
-        // ----------------------------------------
         switch (buttonId) {
             case 'btn_menu':
-                // Trigger the full menu command
                 await this.sock.sendMessage(from, { text: `${this.currentPrefix}menu` }, { quoted: msg });
                 break;
             case 'btn_ping':
+            case 'btn_ping_again':
                 await this.sock.sendMessage(from, { text: `${this.currentPrefix}ping` }, { quoted: msg });
+                break;
+            case 'btn_alive':
+                await this.sock.sendMessage(from, { text: `${this.currentPrefix}alive` }, { quoted: msg });
                 break;
             case 'btn_owner':
                 await this.sock.sendMessage(from, { text: `${this.currentPrefix}owner` }, { quoted: msg });
                 break;
-                
-            // Handle Owner Contact Buttons
             case 'btn_owner_phones':
                 await this.safeReply(from, msg, { text: `👑 *OWNER NUMBERS* 👑\n\n1️⃣ +27 75 265 8738 🇿🇦\n2️⃣ +263 78 054 0231 🇿🇼\n3️⃣ +263 71 479 9483 🇿🇼 (Backup)\n4️⃣ +263 72 003 3054 🇿🇼 (New)\n\n_Tap to copy & chat._` });
                 break;
@@ -1475,11 +1381,6 @@ class BotSession {
             case 'btn_owner_website':
                 await this.safeReply(from, msg, { text: `👑 *OFFICIAL WEBSITE* 👑\n\n🔗 https://blackn1te-nxs-1.onrender.com\n\n_Visit for updates, tools, and premium access._` });
                 break;
-                
-            case 'btn_ping_again':
-                await this.sock.sendMessage(from, { text: `${this.currentPrefix}ping` }, { quoted: msg });
-                break;
-                
             default:
                 this.sendLog(`Unknown interactive response: ${buttonId}`, 'warning');
                 break;
@@ -1906,7 +1807,7 @@ server.listen(PORT, () => {
     console.log(`🔣 Prefixes: .  /  >`);
     console.log(`♾️  INFINITE MODE: ENABLED`);
     console.log(`📖 Read Receipts: DEFAULT ON (toggle with .read on|off|default)`);
-    console.log(`🎨 Menu: MASSIVE CYBERPUNK EDITION — 8 sectors, 70+ commands`);
+    console.log(`💬 Menu: WhatsApp-native categories with quick actions`);
 
     loadExistingSessions();
     startInfiniteSupervisor();
