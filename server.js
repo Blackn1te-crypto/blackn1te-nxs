@@ -529,38 +529,14 @@ function getRandomReaction() { return RANDOM_REACTIONS[Math.floor(Math.random() 
 // 🚀 HARD-CORE MULTI-TIER DOWNLOAD ENGINE
 // ============================================================
 async function fetchDownload(query, type = 'audio') {
-    // Array of API configurations to try sequentially
     const apiEndpoints = [
-        // 1. NexOracle (Your original)
-        { 
-            url: `https://api.nexoracle.com/downloaders/ytdl?q=${encodeURIComponent(query)}&apikey=free`, 
-            audioPath: 'result.audio', videoPath: 'result.video', urlPath: 'result.url' 
-        },
-        // 2. Zenkey (Free, no key)
-        { 
-            url: type === 'audio' ? `https://api.zenkey.my.id/download/ytmp3?url=${encodeURIComponent(query)}` : `https://api.zenkey.my.id/download/ytmp4?url=${encodeURIComponent(query)}`, 
-            audioPath: 'result.url', videoPath: 'result.url', urlPath: 'result.url'
-        },
-        // 3. Vreden API (Free, no key)
-        {
-            url: type === 'audio' ? `https://api.vreden.my.id/api/ytmp3?url=${encodeURIComponent(query)}` : `https://api.vreden.my.id/api/ytmp4?url=${encodeURIComponent(query)}`,
-            audioPath: 'result.download', videoPath: 'result.download', urlPath: 'result.download'
-        },
-        // 4. Yupra (Free, no key)
-        {
-            url: type === 'audio' ? `https://api.yupra.my.id/api/downloader/ytmp3?url=${encodeURIComponent(query)}` : `https://api.yupra.my.id/api/downloader/ytmp4?url=${encodeURIComponent(query)}`,
-            audioPath: 'data.url', videoPath: 'data.url', urlPath: 'data.url'
-        },
-        // 5. Itzpire API
-        {
-            url: type === 'audio' ? `https://itzpire.com/download/ytmp3?url=${encodeURIComponent(query)}` : `https://itzpire.com/download/ytmp4?url=${encodeURIComponent(query)}`,
-            audioPath: 'data.download', videoPath: 'data.download', urlPath: 'data.download'
-        }
+        { url: `https://api.nexoracle.com/downloaders/ytdl?q=${encodeURIComponent(query)}&apikey=free`, audioPath: 'result.audio', videoPath: 'result.video', urlPath: 'result.url' },
+        { url: type === 'audio' ? `https://api.zenkey.my.id/download/ytmp3?url=${encodeURIComponent(query)}` : `https://api.zenkey.my.id/download/ytmp4?url=${encodeURIComponent(query)}`, audioPath: 'result.url', videoPath: 'result.url', urlPath: 'result.url' },
+        { url: type === 'audio' ? `https://api.vreden.my.id/api/ytmp3?url=${encodeURIComponent(query)}` : `https://api.vreden.my.id/api/ytmp4?url=${encodeURIComponent(query)}`, audioPath: 'result.download', videoPath: 'result.download', urlPath: 'result.download' },
+        { url: type === 'audio' ? `https://api.yupra.my.id/api/downloader/ytmp3?url=${encodeURIComponent(query)}` : `https://api.yupra.my.id/api/downloader/ytmp4?url=${encodeURIComponent(query)}`, audioPath: 'data.url', videoPath: 'data.url', urlPath: 'data.url' },
+        { url: type === 'audio' ? `https://itzpire.com/download/ytmp3?url=${encodeURIComponent(query)}` : `https://itzpire.com/download/ytmp4?url=${encodeURIComponent(query)}`, audioPath: 'data.download', videoPath: 'data.download', urlPath: 'data.download' }
     ];
-
-    // Helper to extract nested paths safely
     const getDeep = (obj, path) => path.split('.').reduce((acc, part) => acc && acc[part], obj);
-
     for (const api of apiEndpoints) {
         try {
             const res = await axios.get(api.url, { timeout: 15000 });
@@ -568,18 +544,12 @@ async function fetchDownload(query, type = 'audio') {
                 let downloadUrl = null;
                 if (type === 'audio') downloadUrl = getDeep(res.data, api.audioPath);
                 else if (type === 'video') downloadUrl = getDeep(res.data, api.videoPath);
-                
-                // Fallback to generic URL if specific type isn't found
                 if (!downloadUrl) downloadUrl = getDeep(res.data, api.urlPath);
-                
                 if (downloadUrl) return downloadUrl;
             }
-        } catch (e) {
-            // Silently continue to next API
-            continue; 
-        }
+        } catch (e) { continue; }
     }
-    return null; // All APIs failed
+    return null;
 }
 
 // ============================================================
@@ -593,10 +563,8 @@ class BotSession {
         this.aiEnabled = false;
         this.autoTyping = true; 
         this.autoRespond = false; 
-
         const persistedRead = botData.readSettings?.[userId]?.enabled;
         this.readReceipts = (persistedRead === undefined) ? true : persistedRead;
-
         this.autoReact = botData.statusSettings[userId]?.autoReact || false;
         this.isPublic = botData.statusSettings[userId]?.isPublic || false;
         this.authPath = path.join(AUTH_DIR, userId);
@@ -612,12 +580,11 @@ class BotSession {
         this.lastReconnectLog = 0;
         this.everConnected = false;
         this.currentPrefix = botData.customPrefix[userId] || '.';
-        this.activePolls = {}; // Track active polls for interactive responses
+        this.activePolls = {}; 
     }
 
     sendLog(message, type = 'info') {
-        if (this.silentMode && this.everConnected && type === 'warning' &&
-            /reconnect|closed|retry|attempt/i.test(message)) {
+        if (this.silentMode && this.everConnected && type === 'warning' && /reconnect|closed|retry|attempt/i.test(message)) {
             const now = Date.now();
             if (now - this.lastReconnectLog < 10 * 60 * 1000) return;
             this.lastReconnectLog = now;
@@ -647,44 +614,28 @@ class BotSession {
         aiMemory[userJid].push({ role: "user", content: userMessage });
         if (aiMemory[userJid].length > 10) aiMemory[userJid].shift();
 
-        // 1. Try Primary AI (Groq/OpenAI)
         if (openai) {
             try {
                 const completion = await openai.chat.completions.create({
                     model: process.env.AI_MODEL || "gpt-3.5-turbo",
-                    messages: [
-                        { role: "system", content: "You are BL@CKN1TE-NXS, a highly intelligent, premium assistant. You can perform multiple tasks, write code, solve math, and chat naturally. Respond concisely." },
-                        ...aiMemory[userJid]
-                    ],
+                    messages: [{ role: "system", content: "You are BL@CKN1TE-NXS, a highly intelligent, premium assistant. You can perform multiple tasks, write code, solve math, and chat naturally. Respond concisely." }, ...aiMemory[userJid]],
                     max_tokens: 300
                 });
                 const response = completion.choices[0].message.content.trim();
                 aiMemory[userJid].push({ role: "assistant", content: response });
                 return response;
-            } catch (e) { 
-                console.warn('[AI] Primary failed, trying Gemini...'); 
-            }
+            } catch (e) {}
         }
 
-        // 2. Try Gemini Fallback
         const GEMINI_KEY = 'AQ.Ab8RN6IWM5YrnzXvc5IKTPuWciEEOXbjZDrtWQG9F1-bJFJ6Yw';
         try {
-            const geminiRes = await axios.post(
-                'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',
-                {
-                    contents: [{ parts: [{ text: `You are BL@CKN1TE-NXS. Respond concisely:\n\nUser: ${userMessage}` }] }]
-                },
-                { headers: { 'Content-Type': 'application/json', 'X-goog-api-key': GEMINI_KEY }, timeout: 15000 }
-            );
+            const geminiRes = await axios.post('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', { contents: [{ parts: [{ text: `You are BL@CKN1TE-NXS. Respond concisely:\n\nUser: ${userMessage}` }] }] }, { headers: { 'Content-Type': 'application/json', 'X-goog-api-key': GEMINI_KEY }, timeout: 15000 });
             const gemText = geminiRes?.data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
             if (gemText) {
                 aiMemory[userJid].push({ role: "assistant", content: gemText });
                 return gemText;
             }
-        } catch (e) { 
-            console.warn('[AI] Gemini fallback failed.'); 
-        }
-
+        } catch (e) {}
         return "⚠️ AI Core is currently offline or API keys missing.";
     }
 
@@ -846,7 +797,7 @@ class BotSession {
                         let type = Object.keys(messageContent)[0];
                         const text = (messageContent.conversation || messageContent.extendedTextMessage?.text || messageContent.imageMessage?.caption || messageContent.videoMessage?.caption || '').trim();
 
-                        // --- INTERACTIVE RESPONSE HANDLING (BUTTONS & LISTS) ---
+                        // --- INTERACTIVE RESPONSE HANDLING (NATIVE FLOW) ---
                         if (type === 'interactiveResponseMessage') {
                             const response = messageContent.interactiveResponseMessage;
                             const buttonId = response.nativeFlowResponseMessage?.paramsJson ? JSON.parse(response.nativeFlowResponseMessage.paramsJson).id : null;
@@ -857,23 +808,7 @@ class BotSession {
                             return; // Exit after handling interaction
                         }
 
-                        if (type === 'buttonsResponseMessage') {
-                            const buttonId = messageContent.buttonsResponseMessage?.selectedButtonId;
-                            if (buttonId) {
-                                await this.handleInteractiveResponse(from, msg, buttonId);
-                            }
-                            return;
-                        }
-
-                        if (type === 'listResponseMessage') {
-                            const buttonId = messageContent.listResponseMessage?.singleSelectReply?.selectedRowId;
-                            if (buttonId) {
-                                await this.handleInteractiveResponse(from, msg, buttonId);
-                            }
-                            return;
-                        }
-
-                        // --- STANDARD POLL RESPONSE HANDLING (Keep for backwards compat) ---
+                        // --- STANDARD POLL RESPONSE HANDLING (Legacy Fallback) ---
                         if (type === 'pollCreationMessageV3' || type === 'pollCreationMessage') return; 
                         
                         let selectedOption = null;
@@ -967,65 +902,6 @@ class BotSession {
                             } catch (e) { isAdmin = false; }
                         }
 
-                        // Handle Poll Responses (Legacy)
-                        if (selectedOption && pollId) {
-                            const pollData = this.activePolls[pollId];
-                            
-                            if (pollData) {
-                                // Handle Menu Poll
-                                if (pollData.type === 'menu') {
-                                    const catKey = selectedOption.split(' ')[0];
-                                    if (MENU_CATEGORIES[catKey]) {
-                                        const catText = buildCategoryList(catKey, this);
-                                        await this.sock.sendMessage(from, { text: catText }, { quoted: msg });
-                                        delete this.activePolls[pollId];
-                                        return;
-                                    }
-                                }
-                                
-                                // Handle Ping Poll
-                                if (pollData.type === 'ping') {
-                                    if (selectedOption === '📡 Run Live Ping') {
-                                        await this.sock.sendMessage(from, { react: { text: '⚡', key: msg.key } }).catch(()=>{});
-                                        
-                                        const start = Date.now();
-                                        const sent = await this.sock.sendMessage(from, { text: '🔄 *Calculating real latency...*' });
-                                        const latency = Date.now() - start;
-                                        
-                                        const hostStr = isKatabump ? 'Katabump (Node 26)' : (isRender ? 'Render (Node 20)' : 'Local');
-                                        const pingUI = `╔═══════════════════════════════════════╗
-║  ░▒▓█ ⚡ 𝗟𝗜𝗩𝗘 𝗣𝗜𝗡𝗚 𝗥𝗘𝗖𝗢𝗥𝗗 █▓▒░
-╚═══════════════════════════════════════╝
-
-┏━〔 📡 𝗡𝗘𝗧𝗪𝗢𝗥𝗞 𝗦𝗧𝗔𝗧𝗦 〕━━━━━━━━
-┃  ├ 📶 Latency   : *${latency} ms* 🚀
-┃  ├ 🌐 Server    : *${hostStr}*
-┃  ├ 📦 Node.js   : *${process.version}*
-┃  ├ ♾️ Uptime    : *${formatUptime(Math.floor(process.uptime()))}*
-┃  └ 🟢 Status    : *Infinite Active*
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-✅ _Connection is stable and secure._`;
-                                        await this.sock.sendMessage(from, { text: pingUI, edit: sent.key });
-                                        delete this.activePolls[pollId];
-                                        return;
-                                    }
-                                }
-                                
-                                // Handle Owner Poll
-                                if (pollData.type === 'owner') {
-                                    if (selectedOption === '📱 Phone Numbers') {
-                                        await this.safeReply(from, msg, { text: `👑 *OWNER NUMBERS* 👑\n\n1️⃣ +27 75 265 8738 🇿🇦\n2️⃣ +263 78 054 0231 🇿🇼\n3️⃣ +263 71 479 9483 🇿🇼 (Backup)\n4️⃣ +263 72 003 3054 🇿🇼 (New)\n\n_Tap to copy & chat._` });
-                                    } else if (selectedOption === '📧 Email Addresses') {
-                                        await this.safeReply(from, msg, { text: `👑 *OWNER EMAILS* 👑\n\n📩 blackn1te.trihat@gmail.com\n📩 blackn1te.incisive.trihat@gmail.com\n📩 blackn1te@protonmail.com\n📩 blackn1te.trihathacker@gmail.com\n\n_Send an email for business inquiries._` });
-                                    } else if (selectedOption === '🌐 Official Website') {
-                                        await this.safeReply(from, msg, { text: `👑 *OFFICIAL WEBSITE* 👑\n\n🔗 https://blackn1te-nxs-1.onrender.com\n\n_Visit for updates, tools, and premium access._` });
-                                    }
-                                    delete this.activePolls[pollId];
-                                    return;
-                                }
-                            }
-                        }
-
                         const cmd = text.toLowerCase();
                         const args = text.split(' ').slice(1);
                         const q = args.join(' ');
@@ -1077,48 +953,52 @@ class BotSession {
                                                     } catch (e2) { await this.sock.sendMessage(from, { text: menuText }); }
                                                 }
 
-                                                // Send the Interactive List
+                                                // Send the Native Flow Single Select
                                                 await delay(1000);
-                                                const sections = [
-                                                    {
-                                                        title: "⚙️ CORE SYSTEMS",
-                                                        rows: [
-                                                            { title: "User Core", description: "AI, Ghost, Auto-Read, Prefix", id: "cat_1" },
-                                                            { title: "Admin Protocols", description: "Anti-link, Anti-call, Kick", id: "cat_5" }
-                                                        ]
-                                                    },
-                                                    {
-                                                        title: "🎬 MEDIA & AI",
-                                                        rows: [
-                                                            { title: "Media Vault", description: "Song, Video, TikTok, Insta", id: "cat_2" },
-                                                            { title: "AI Synthesis", description: "Image, TTS, Character", id: "cat_3" }
-                                                        ]
-                                                    },
-                                                    {
-                                                        title: "🌐 UTILITIES & HUB",
-                                                        rows: [
-                                                            { title: "Utilities", description: "Weather, QR, Calc, Joke", id: "cat_4" },
-                                                            { title: "BL@CKN1TE Hub", description: "Websites, Tri-Hat Tools", id: "cat_7" }
-                                                        ]
-                                                    },
-                                                    {
-                                                        title: "👑 OWNER ZONE",
-                                                        rows: [
-                                                            { title: "Owner Settings", description: "Private, Public, Premium", id: "cat_8" }
-                                                        ]
-                                                    }
-                                                ];
-
-                                                const listMsg = {
+                                                const nativeMenu = {
                                                     text: "📊 *Select a Category* to view commands below:",
                                                     footer: "Powered by BL@CKN1TE",
-                                                    title: "NEXUS COMMAND MATRIX",
-                                                    buttonText: "📂 View Categories",
-                                                    sections: sections
+                                                    nativeFlow: [
+                                                        {
+                                                            name: "single_select",
+                                                            buttonParamsJson: JSON.stringify({
+                                                                title: "📂 View Categories",
+                                                                sections: [
+                                                                    {
+                                                                        title: "⚙️ CORE SYSTEMS",
+                                                                        rows: [
+                                                                            { header: "User Core", title: "User Core", description: "AI, Ghost, Auto-Read, Prefix", id: "cat_1" },
+                                                                            { header: "Admin Protocols", title: "Admin Protocols", description: "Anti-link, Anti-call, Kick", id: "cat_5" }
+                                                                        ]
+                                                                    },
+                                                                    {
+                                                                        title: "🎬 MEDIA & AI",
+                                                                        rows: [
+                                                                            { header: "Media Vault", title: "Media Vault", description: "Song, Video, TikTok, Insta", id: "cat_2" },
+                                                                            { header: "AI Synthesis", title: "AI Synthesis", description: "Image, TTS, Character", id: "cat_3" }
+                                                                        ]
+                                                                    },
+                                                                    {
+                                                                        title: "🌐 UTILITIES & HUB",
+                                                                        rows: [
+                                                                            { header: "Utilities", title: "Utilities", description: "Weather, QR, Calc, Joke", id: "cat_4" },
+                                                                            { header: "BL@CKN1TE Hub", title: "BL@CKN1TE Hub", description: "Websites, Tri-Hat Tools", id: "cat_7" }
+                                                                        ]
+                                                                    },
+                                                                    {
+                                                                        title: "👑 OWNER ZONE",
+                                                                        rows: [
+                                                                            { header: "Owner Settings", title: "Owner Settings", description: "Private, Public, Premium", id: "cat_8" }
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            })
+                                                        }
+                                                    ]
                                                 };
 
-                                                await this.sock.sendMessage(from, listMsg);
-                                                this.sendLog('Menu & List sent ✅', 'success');
+                                                await this.sock.sendMessage(from, nativeMenu);
+                                                this.sendLog('Menu & Native Flow sent ✅', 'success');
                                             } catch (e) { this.sendLog('Menu error: ' + e.message, 'error'); }
                                             break;
                                         }
@@ -1138,10 +1018,15 @@ class BotSession {
                                             const pingButtons = {
                                                 text: "⚡ *Want to test again?*",
                                                 footer: "BL@CKN1TE-NXS",
-                                                buttons: [
-                                                    { buttonId: 'btn_ping_again', buttonText: { displayText: '🔄 Run Live Ping' }, type: 1 }
-                                                ],
-                                                headerType: 1
+                                                nativeFlow: [
+                                                    {
+                                                        name: "quick_reply",
+                                                        buttonParamsJson: JSON.stringify({
+                                                            display_text: "🔄 Run Live Ping",
+                                                            id: "btn_ping_again"
+                                                        })
+                                                    }
+                                                ]
                                             };
                                             await this.sock.sendMessage(from, pingButtons);
                                             break;
@@ -1170,12 +1055,29 @@ class BotSession {
                                             const buttonsMsg = {
                                                 text: "📞 *How would you like to contact the owner?*",
                                                 footer: "BL@CKN1TE-NXS Support",
-                                                buttons: [
-                                                    { buttonId: 'btn_owner_phones', buttonText: { displayText: '📱 Phone Numbers' }, type: 1 },
-                                                    { buttonId: 'btn_owner_emails', buttonText: { displayText: '📧 Email Addresses' }, type: 1 },
-                                                    { buttonId: 'btn_owner_website', buttonText: { displayText: '🌐 Official Website' }, type: 1 }
-                                                ],
-                                                headerType: 1
+                                                nativeFlow: [
+                                                    {
+                                                        name: "quick_reply",
+                                                        buttonParamsJson: JSON.stringify({
+                                                            display_text: "📱 Phone Numbers",
+                                                            id: "btn_owner_phones"
+                                                        })
+                                                    },
+                                                    {
+                                                        name: "quick_reply",
+                                                        buttonParamsJson: JSON.stringify({
+                                                            display_text: "📧 Email Addresses",
+                                                            id: "btn_owner_emails"
+                                                        })
+                                                    },
+                                                    {
+                                                        name: "quick_reply",
+                                                        buttonParamsJson: JSON.stringify({
+                                                            display_text: "🌐 Official Website",
+                                                            id: "btn_owner_website"
+                                                        })
+                                                    }
+                                                ]
                                             };
                                             
                                             await this.sock.sendMessage(from, buttonsMsg);
@@ -1416,7 +1318,7 @@ class BotSession {
                     }, 3000);
 
                     if (!this.lastConnectMessageTime || (Date.now() - this.lastConnectMessageTime > 60 * 60 * 1000)) {
-                        // Connection banner with WhatsApp Interactive Buttons
+                        // Connection banner with WhatsApp Native Flow Buttons
                         try {
                             const bannerText = `♾️ 𝗕𝗟@𝗖𝗞𝗡𝟭𝗧𝗘-𝗡𝗫𝗦 𝗩𝟭𝟲 𝗖𝗢𝗡𝗡𝗘𝗖𝗧𝗘𝗗 ✅\n\nWelcome to the ultimate control panel.\nBot Name: *${this.userId}*\nNumber: *+${botNumClean}*\n\n_Prefixes: . / >_\n\n👇 *Click the button below to get started!*`;
                             await this.sock.sendMessage(botNumber, { text: bannerText });
@@ -1427,12 +1329,20 @@ class BotSession {
                             const bannerButtons = {
                                 text: "🚀 *QUICK START MENU*\n\n_Select an option to interact with the bot:_",
                                 footer: "BL@CKN1TE-NXS V16",
-                                buttons: [
-                                    { buttonId: 'btn_menu', buttonText: { displayText: '📖 View Command Menu' }, type: 1 },
-                                    { buttonId: 'btn_ping', buttonText: { displayText: '⚡ Test Live Ping' }, type: 1 },
-                                    { buttonId: 'btn_owner', buttonText: { displayText: '👑 Contact Owner' }, type: 1 }
-                                ],
-                                headerType: 1
+                                nativeFlow: [
+                                    {
+                                        name: "quick_reply",
+                                        buttonParamsJson: JSON.stringify({ display_text: "📖 View Command Menu", id: "btn_menu" })
+                                    },
+                                    {
+                                        name: "quick_reply",
+                                        buttonParamsJson: JSON.stringify({ display_text: "⚡ Test Live Ping", id: "btn_ping" })
+                                    },
+                                    {
+                                        name: "quick_reply",
+                                        buttonParamsJson: JSON.stringify({ display_text: "👑 Contact Owner", id: "btn_owner" })
+                                    }
+                                ]
                             };
                             
                             await this.sock.sendMessage(botNumber, bannerButtons);
@@ -1453,7 +1363,7 @@ class BotSession {
     }
 
     // ============================================================
-    // 🚀 NEW: INTERACTIVE RESPONSE HANDLER (Buttons & Lists)
+    // 🚀 NEW: INTERACTIVE RESPONSE HANDLER (Native Flow)
     // ============================================================
     async handleInteractiveResponse(from, msg, buttonId) {
         // Handle Category List Selections
