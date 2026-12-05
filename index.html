@@ -928,6 +928,135 @@
             box-shadow: 0 8px 30px rgba(255, 59, 92, 0.6);
         }
 
+        /* WhatsApp Interactive Polls (MASSIVE ADDITION) */
+        .interactive-poll {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .interactive-poll::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px; height: 100%;
+            background: var(--primary);
+        }
+        .poll-header {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 15px;
+        }
+        .poll-header i {
+            color: #25D366; font-size: 1.3rem;
+        }
+        .poll-header h4 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+        .poll-options-scroll {
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        .poll-options-scroll::-webkit-scrollbar { width: 6px; }
+        .poll-options-scroll::-webkit-scrollbar-track { background: transparent; }
+        .poll-options-scroll::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+        .poll-option {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+            color: var(--text);
+        }
+        .poll-option:hover {
+            border-color: var(--primary);
+            background: rgba(0, 255, 157, 0.05);
+            transform: translateX(4px);
+        }
+        .poll-option.selected {
+            border-color: var(--primary);
+            background: rgba(0, 255, 157, 0.1);
+        }
+        .poll-option .radio-circle {
+            width: 18px; height: 18px;
+            border: 2px solid var(--muted);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            transition: 0.2s;
+        }
+        .poll-option.selected .radio-circle {
+            border-color: var(--primary);
+            background: var(--primary);
+        }
+        .poll-option.selected .radio-circle::after {
+            content: '';
+            width: 6px; height: 6px;
+            background: #000;
+            border-radius: 50%;
+        }
+        .poll-footer {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px dashed var(--border);
+            font-size: 0.68rem;
+            color: var(--muted);
+        }
+        .poll-footer a {
+            color: #25D366;
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .poll-footer a:hover { text-decoration: underline; }
+
+        /* Theme selector */
+        .theme-selector {
+            display: flex; gap: 10px; margin-top: 8px; width: 100%;
+        }
+        .theme-opt {
+            flex: 1; padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--input-bg);
+            color: var(--text);
+            text-align: center;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .theme-opt.active {
+            border-color: var(--primary);
+            background: rgba(0, 255, 157, 0.1);
+            color: var(--primary);
+        }
+
+        [data-theme="light"] {
+            --primary: #008f5a;
+            --primary-dim: #00b373;
+            --accent: #6d28d9;
+            --accent-2: #0284c7;
+            --bg: #f0f4f8;
+            --surface: rgba(255, 255, 255, 0.9);
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: rgba(0, 143, 90, 0.2);
+            --danger: #e11d48;
+            --warning: #d97706;
+            --input-bg: rgba(255, 255, 255, 0.9);
+            --modal-bg: #ffffff;
+            --term-bg: #f8fafc;
+            --term-text: #334155;
+        }
+
         @media (max-width: 640px) {
             .stats-grid { grid-template-columns: 1fr; }
             .input-row { flex-direction: column; }
@@ -939,10 +1068,11 @@
             .suggestion-text { font-size: 0.9rem; letter-spacing: 1px; }
             .nexus-modal-box { max-width: 95vw; }
             .sessions-action-btn { min-width: 0; }
+            .theme-selector { flex-direction: column; }
         }
     </style>
 </head>
-<body>
+<body data-theme="dark">
 
     <!-- Preloader -->
     <div id="preloader">
@@ -1097,9 +1227,7 @@
             </div>
         </div>
 
-        <!-- ============================================================ -->
-        <!-- SESSION MANAGER — Export / Import creds between Render & Katabump -->
-        <!-- ============================================================ -->
+        <!-- SESSION MANAGER -->
         <div class="panel" id="sessionManagerPanel">
             <div class="panel-header">
                 <i class="fas fa-box-archive"></i>
@@ -1124,12 +1252,9 @@
                 </p>
 
                 <div style="display:flex;flex-direction:column;gap:10px;">
-                    <!-- EXPORT -->
                     <button class="btn btn-primary" id="exportSessionBtn" style="justify-content:center;">
                         <i class="fas fa-download"></i> EXPORT SESSION (.zip)
                     </button>
-
-                    <!-- IMPORT -->
                     <input type="file" id="importSessionFile" accept=".zip" style="display:none;">
                     <button class="btn" id="importSessionBtn"
                             style="background:linear-gradient(135deg,var(--accent-2),var(--accent));color:#05070d;justify-content:center;box-shadow:0 0 20px rgba(6,182,212,0.3);">
@@ -1163,6 +1288,32 @@
             </div>
         </div>
 
+        <!-- WhatsApp Interactive Poll (Contact Support) -->
+        <div class="interactive-poll" id="contactPoll">
+            <div class="poll-header">
+                <i class="fab fa-whatsapp"></i>
+                <h4>Contact BL@CKN1TE-NXS Support</h4>
+            </div>
+            <div class="poll-options-scroll">
+                <div class="poll-option" onclick="window.open('https://wa.me/263780540231','_blank')">
+                    <span><i class="fab fa-whatsapp" style="color:#25D366;margin-right:8px;"></i> +263 78 054 0231</span>
+                    <div class="radio-circle"></div>
+                </div>
+                <div class="poll-option" onclick="window.open('https://wa.me/263714799483','_blank')">
+                    <span><i class="fab fa-whatsapp" style="color:#25D366;margin-right:8px;"></i> +263 71 479 9483</span>
+                    <div class="radio-circle"></div>
+                </div>
+                <div class="poll-option" onclick="window.open('https://wa.me/263720033054','_blank')">
+                    <span><i class="fab fa-whatsapp" style="color:#25D366;margin-right:8px;"></i> +263 72 003 3054</span>
+                    <div class="radio-circle"></div>
+                </div>
+            </div>
+            <div class="poll-footer">
+                <span><i class="fas fa-headset"></i> 24/7 Support Line</span>
+                <a href="https://wa.me/263780540231" target="_blank">Tap to chat →</a>
+            </div>
+        </div>
+
         <!-- Magic WA Buttons -->
         <div class="magic-wa-container">
             <a href="https://wa.me/263780540231?text=Hello%20BL@CKN1TE!" target="_blank" class="magic-wa-btn">
@@ -1192,7 +1343,7 @@
         </div>
     </div>
 
-    <!-- Confirmation Modal (styled for terminating sessions) -->
+    <!-- Confirmation Modal -->
     <div id="confirmModal" class="confirm-modal">
         <div class="confirm-box">
             <div class="confirm-header">
@@ -1207,7 +1358,7 @@
         </div>
     </div>
 
-    <!-- Spinning Loader Overlay (for logout / code generation) -->
+    <!-- Spinning Loader Overlay -->
     <div id="spinnerOverlay" class="spinner-overlay">
         <div class="spinner-logo-wrap">
             <div class="spinner-ring-2"></div>
@@ -1249,13 +1400,38 @@
             let activeSessionCount = 0;
             let cachedSessions = [];
 
-            // Long-press state
             let longPressTimer = null;
             let longPressTarget = null;
             const LONG_PRESS_MS = 600;
 
             // ========================================================
-            // SETTINGS (persist in localStorage)
+            // THEME ENGINE
+            // ========================================================
+            const THEME_KEY = 'nexusTheme';
+            let currentTheme = localStorage.getItem(THEME_KEY) || 'dark';
+
+            function applyTheme(theme) {
+                currentTheme = theme;
+                localStorage.setItem(THEME_KEY, theme);
+                const body = document.body;
+                if (theme === 'system') {
+                    const isLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+                    body.setAttribute('data-theme', isLight ? 'light' : 'dark');
+                } else {
+                    body.setAttribute('data-theme', theme);
+                }
+                document.querySelectorAll('.theme-opt').forEach(el => {
+                    el.classList.toggle('active', el.dataset.themeval === theme);
+                });
+            }
+            applyTheme(currentTheme);
+
+            window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+                if (currentTheme === 'system') applyTheme('system');
+            });
+
+            // ========================================================
+            // SETTINGS
             // ========================================================
             const SETTINGS_KEY = 'nexusSettings';
             const defaultSettings = {
@@ -1357,7 +1533,7 @@
             window.showToast = showToast;
 
             // ========================================================
-            // CONFIRMATION MODAL (styled)
+            // CONFIRMATION MODAL
             // ========================================================
             let confirmCallback = null;
             function openConfirm({ title, bodyHtml, confirmText, onConfirm }) {
@@ -1383,7 +1559,7 @@
             });
 
             // ========================================================
-            // STAT DOTS (red offline, green online)
+            // STAT DOTS
             // ========================================================
             function updateStatDots() {
                 const activeOnline = activeBotCount > 0;
@@ -1591,7 +1767,7 @@
             }
 
             // ========================================================
-            // SETTINGS (functional)
+            // SETTINGS (with Theme Poll)
             // ========================================================
             function openSettings() {
                 const html = `
@@ -1654,6 +1830,17 @@
                         </label>
                     </div>
 
+                    <div class="setting-row">
+                        <label style="margin-bottom:8px;">Theme Preference
+                            <div class="toggle-switch off" style="display:none;"></div>
+                        </label>
+                        <div class="theme-selector">
+                            <div class="theme-opt ${currentTheme==='dark'?'active':''}" data-themeval="dark" onclick="applyTheme('dark'); openSettings();">🌙 Dark</div>
+                            <div class="theme-opt ${currentTheme==='light'?'active':''}" data-themeval="light" onclick="applyTheme('light'); openSettings();">☀️ Light</div>
+                            <div class="theme-opt ${currentTheme==='system'?'active':''}" data-themeval="system" onclick="applyTheme('system'); openSettings();">💻 System</div>
+                        </div>
+                    </div>
+
                     <div class="settings-footer">
                         <button class="settings-btn reset" onclick="resetSettings()"><i class="fas fa-undo"></i> Reset</button>
                         <button class="settings-btn save" onclick="saveSettingsModal()"><i class="fas fa-save"></i> Save</button>
@@ -1703,25 +1890,44 @@
             };
 
             // ========================================================
-            // ABOUT
+            // ABOUT (with WhatsApp Interactive Poll)
             // ========================================================
             function openAbout() {
-                openNexusModal('ℹ️ ABOUT',
-                    `<h3>BL@CKN1TE-NXS V16</h3>
-                     <p>The Incisive Tri-Hat Hacker</p>
-                     <p><b>Features:</b><br>
+                const html = `
+                    <h3>BL@CKN1TE-NXS V16</h3>
+                    <p>The Incisive Tri-Hat Hacker</p>
+                    <p><b>Features:</b><br>
                         • Multi-session WhatsApp bots<br>
                         • Pairing-code linking<br>
                         • Lifetime auto-reconnect<br>
                         • Multi-provider AI<br>
                         • Live monitoring dashboard</p>
-                     <p><b>Prefixes:</b> . / ></p>
-                     <p style="color:#888;font-size:0.75rem;">© 2026 BL@CKN1TE</p>`
-                );
+                    <p><b>Prefixes:</b> . / ></p>
+
+                    <div class="interactive-poll" style="margin: 20px 0 0; background: rgba(37,211,102,0.05); border-color: rgba(37,211,102,0.3);">
+                        <div class="poll-header">
+                            <i class="fab fa-whatsapp"></i>
+                            <h4>Join Our WhatsApp Channel</h4>
+                        </div>
+                        <div class="poll-options-scroll">
+                            <div class="poll-option" onclick="window.open('https://whatsapp.com/channel/0029VavHzv259PwTIz1XxJ09', '_blank')">
+                                <span><i class="fab fa-whatsapp" style="color:#25D366;margin-right:8px;"></i> Official Updates Channel</span>
+                                <div class="radio-circle"></div>
+                            </div>
+                        </div>
+                        <div class="poll-footer">
+                            <span><i class="fas fa-bullhorn"></i> Get latest updates</span>
+                            <a href="https://whatsapp.com/channel/0029VavHzv259PwTIz1XxJ09" target="_blank">Join →</a>
+                        </div>
+                    </div>
+
+                    <p style="color:#888;font-size:0.72rem;margin-top:16px;">© 2026 BL@CKN1TE</p>
+                `;
+                openNexusModal('ℹ️ ABOUT', html);
             }
 
             // ========================================================
-            // LIVE SESSIONS (upgraded with terminate actions + long-press)
+            // LIVE SESSIONS
             // ========================================================
             async function listSessions() {
                 openNexusModal('📡 LIVE SESSIONS', `
@@ -1737,13 +1943,9 @@
                     cachedSessions = data.sessions || [];
                     renderSessionsList(cachedSessions, data.total, data.active);
                 } catch (e) {
-                    // Fallback: build from live stats
                     const fallback = [];
                     if (currentBotName) {
-                        fallback.push({
-                            userId: currentBotName,
-                            connected: activeBotCount > 0
-                        });
+                        fallback.push({ userId: currentBotName, connected: activeBotCount > 0 });
                     }
                     if (fallback.length === 0) {
                         fallback.push({ userId: 'BL@CKN1TE-NXS', connected: false });
@@ -1808,21 +2010,17 @@
                 document.getElementById('nexusModalBody').innerHTML = html;
                 document.getElementById('nexusModal').classList.add('open');
 
-                // Attach long-press handlers
                 attachSessionLongPress();
 
-                // Attach action button handlers
                 const allBtn = document.getElementById('terminateAllBtn');
                 const curBtn = document.getElementById('terminateCurrentBtn');
                 if (allBtn) allBtn.addEventListener('click', handleTerminateAll);
                 if (curBtn) curBtn.addEventListener('click', handleTerminateCurrent);
             }
 
-            // ---------- Long-press logic ----------
             function attachSessionLongPress() {
                 const cards = document.querySelectorAll('.session-card');
                 cards.forEach(card => {
-                    // Pointer events (mouse + touch unified)
                     card.addEventListener('pointerdown', (e) => {
                         longPressTarget = card;
                         card.classList.add('pressing');
@@ -1830,7 +2028,6 @@
                         const online = card.dataset.sessionOnline === 'true';
 
                         longPressTimer = setTimeout(() => {
-                            // Vibrate if available
                             if (navigator.vibrate) { try { navigator.vibrate(35); } catch (err) {} }
                             card.classList.remove('pressing');
                             longPressTarget = null;
@@ -1840,14 +2037,8 @@
                     });
 
                     const cancelPress = () => {
-                        if (longPressTimer) {
-                            clearTimeout(longPressTimer);
-                            longPressTimer = null;
-                        }
-                        if (longPressTarget) {
-                            longPressTarget.classList.remove('pressing');
-                            longPressTarget = null;
-                        }
+                        if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+                        if (longPressTarget) { longPressTarget.classList.remove('pressing'); longPressTarget = null; }
                     };
 
                     card.addEventListener('pointerup', cancelPress);
@@ -1857,7 +2048,6 @@
                 });
             }
 
-            // ---------- Confirmation helpers ----------
             function openTerminateSessionConfirm(name, online) {
                 const statusLabel = online ? '<span style="color:var(--primary);">ONLINE</span>' : '<span style="color:var(--danger);">OFFLINE</span>';
                 openConfirm({
@@ -1916,7 +2106,6 @@
                 })[s]);
             }
 
-            // ---------- Actual termination actions ----------
             function doTerminateSession(name) {
                 showSpinner('TERMINATING', [
                     { at: 0,   label: 'TERMINATING', msg: `Killing session "${name}"...` },
@@ -1928,12 +2117,10 @@
                     try { socket.emit('terminate-session', name); } catch (e) {}
                 }
 
-                // Refresh list after
                 setTimeout(() => {
                     hideSpinner();
                     showToast(`✅ Session "${name}" terminated.`, 'success', 5000);
                     termLine(`🚨 Session terminated: ${name}`, 'warning', '⚠️');
-                    // Remove from cache and refresh
                     cachedSessions = cachedSessions.filter(s => s.userId !== name);
                     renderSessionsList(cachedSessions);
                 }, 5200);
@@ -1961,7 +2148,7 @@
             }
 
             // ========================================================
-            // CONTACT (with real WhatsApp SVG icons)
+            // CONTACT (with WhatsApp Interactive Poll)
             // ========================================================
             function openContact() {
                 const waSVG = `<svg class="svg-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>`;
@@ -2032,7 +2219,7 @@
             }
 
             // ========================================================
-            // LOGOUT (spinning loader → login)
+            // LOGOUT
             // ========================================================
             window.performLogout = function() {
                 window.toggleDrawer();
@@ -2063,7 +2250,7 @@
             };
 
             // ========================================================
-            // LOGOUT BUTTON (opens settings panel)
+            // LOGOUT BUTTON
             // ========================================================
             document.addEventListener('DOMContentLoaded', () => {
                 document.body.addEventListener('click', handleDrawerClick, true);
@@ -2284,9 +2471,9 @@
             });
 
             // ========================================================
-            // SESSION MANAGER (Export / Import)
+            // SESSION MANAGER
             // ========================================================
-            const SESSION_NAME = 'BLACKNITE_NXS'; // must match BOT_NAME in .env
+            const SESSION_NAME = 'BLACKNITE_NXS';
 
             async function refreshSessionStatus() {
                 const dot = document.getElementById('sessionStatusDot');
@@ -2373,7 +2560,6 @@
 
                 if (refreshBtn) refreshBtn.addEventListener('click', refreshSessionStatus);
 
-                // Initial + periodic status refresh
                 refreshSessionStatus();
                 setInterval(refreshSessionStatus, 15000);
             });
