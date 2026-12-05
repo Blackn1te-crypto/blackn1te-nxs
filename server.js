@@ -32,6 +32,7 @@ if (majorVersion > 20 && !isKatabump) {
     console.warn(`⚠️ WARNING: You are running Node.js ${nodeVersion} on a platform that expects 20.x. Set package.json to 20.x for Render.`);
 }
 
+const baileys = require('@whiskeysockets/baileys');
 const {
     default: makeWASocket,
     useMultiFileAuthState,
@@ -42,7 +43,7 @@ const {
     jidNormalizedUser,
     Browsers,
     delay
-} = require('@whiskeysockets/baileys');
+} = baileys;
 const P = require('pino');
 const { OpenAI } = require('openai');
 
@@ -467,11 +468,11 @@ function buildBeautifulMenu(session, botData, customName) {
     return `👋 *BL@CKN1TE-NXS*\n*Your WhatsApp assistant*\n\nHi ${customName || 'there'} — I’m ready to help.\n🟢 Online  ·  ${access}\n\nChoose a category below to browse commands. Tap a command to open it; if it needs details, send them when prompted.\n\n_Quick access: ${prefix}ping  ·  ${prefix}owner  ·  ${prefix}alive_`;
 }
 
-function buildCategoryPicker() {
+function buildCategoryPicker(menuText = '👋 *BL@CKN1TE-NXS*\nChoose a category to see its commands.') {
     return {
-        text: '📂 *Browse categories*\nChoose a section to see its commands.',
+        text: `${menuText}\n\n📂 *Browse categories*\nTap a category to open its command list.`,
         footer: 'BL@CKN1TE-NXS  ·  Help is one tap away',
-        nativeFlow: [
+        interactiveButtons: [
             {
                 name: 'single_select',
                 buttonParamsJson: JSON.stringify({
@@ -504,7 +505,7 @@ function buildCategoryCommandList(categoryId) {
     return {
         text: `*${category.title}*\n${category.description}\n\nSelect a command to continue.`,
         footer: 'BL@CKN1TE-NXS',
-        nativeFlow: [{
+        interactiveButtons: [{
             name: 'single_select',
             buttonParamsJson: JSON.stringify({
                 title: 'Choose a command',
@@ -512,6 +513,91 @@ function buildCategoryCommandList(categoryId) {
             })
         }]
     };
+}
+
+
+// Baileys does not serialize a top-level `nativeFlow` key in sendMessage().
+// Build the protobuf message explicitly and relay it with WhatsApp's native-flow nodes.
+function buildInteractiveTextFallback(payload, prefix = '.') {
+    const lines = [payload.text || 'BL@CKN1TE-NXS menu'];
+    for (const button of payload.interactiveButtons || []) {
+        let data = {};
+        try { data = JSON.parse(button.buttonParamsJson || '{}'); } catch (e) {}
+        if (button.name === 'single_select') {
+            for (const section of data.sections || []) {
+                for (const row of section.rows || []) {
+                    if (String(row.id || '').startsWith('cat_')) {
+                        const category = MENU_CATEGORIES[String(row.id).slice(4)];
+                        if (category) lines.push(`\n*${row.title}:* ${category.commands.map(([cmd]) => `${prefix}${cmd}`).join(' · ')}`);
+                    } else if (String(row.id || '').startsWith('cmd_run:')) {
+                        lines.push(`\n• ${row.title}: ${prefix}${String(row.id).slice(8)}`);
+                    } else if (row.id === 'btn_categories') {
+                        lines.push(`\n• ${row.title}: type ${prefix}menu`);
+                    }
+                }
+            }
+        } else if (button.name === 'quick_reply') {
+            if (data.id === 'btn_ping') lines.push(`\n• ${data.display_text}: ${prefix}ping`);
+            else if (data.id === 'btn_owner') lines.push(`\n• ${data.display_text}: ${prefix}owner`);
+            else if (data.id === 'btn_menu') lines.push(`\n• ${data.display_text}: ${prefix}menu`);
+        }
+    }
+    return `${lines.join('\n')}\n\n_Interactive controls were unavailable in this Baileys build; use the listed commands._`;
+}
+
+async function sendWhatsAppInteractiveMessage(sock, jid, payload, options = {}) {
+    const generateWAMessageFromContent = baileys.generateWAMessageFromContent || baileys.Utils?.generateWAMessageFromContent;
+    const generateMessageIDV2 = baileys.generateMessageIDV2 || baileys.Utils?.generateMessageIDV2 || baileys.generateMessageID || baileys.Utils?.generateMessageID;
+    try {
+        if (typeof generateWAMessageFromContent !== 'function' || typeof sock?.relayMessage !== 'function') {
+            throw new Error('This Baileys package does not expose generateWAMessageFromContent/relayMessage.');
+        }
+        const buttons = payload.interactiveButtons || [];
+        if (!buttons.length) throw new Error('Interactive button list is empty.');
+        const userJid = sock.user?.id;
+        const messageId = typeof generateMessageIDV2 === 'function' ? generateMessageIDV2(userJid) : undefined;
+        const interactiveMessage = {
+            body: { text: payload.text || '' },
+            nativeFlowMessage: {
+                buttons: buttons.map(button => ({
+                    name: button.name,
+                    buttonParamsJson: button.buttonParamsJson
+                }))
+            }
+        };
+        if (payload.footer) interactiveMessage.footer = { text: payload.footer };
+        if (payload.title) interactiveMessage.header = { title: payload.title };
+
+        const fullMessage = await generateWAMessageFromContent(
+            jid,
+            { interactiveMessage },
+            { userJid, ...(messageId ? { messageId } : {}), ...(options.quoted ? { quoted: options.quoted } : {}) }
+        );
+        if (!fullMessage?.message || !fullMessage?.key?.id) {
+            throw new Error('Baileys could not create the interactive message envelope.');
+        }
+
+        const isGroup = String(jid).endsWith('@g.us');
+        const additionalNodes = [{
+            tag: 'biz',
+            attrs: {},
+            content: [{
+                tag: 'interactive',
+                attrs: { type: 'native_flow', v: '1' },
+                content: [{ tag: 'native_flow', attrs: { v: '9', name: 'mixed' } }]
+            }]
+        }];
+        if (!isGroup) additionalNodes.push({ tag: 'bot', attrs: { biz_bot: '1' } });
+
+        await sock.relayMessage(jid, fullMessage.message, {
+            messageId: fullMessage.key.id,
+            additionalNodes
+        });
+        return fullMessage;
+    } catch (error) {
+        console.error('[MENU] Native-flow send failed; using readable command fallback:', error.message);
+        return sock.sendMessage(jid, { text: buildInteractiveTextFallback(payload, options.prefix || '.') }, options.quoted ? { quoted: options.quoted } : {});
+    }
 }
 
 const LIGHTNING_EMOJIS = ['⚡', '🌩️', '⚡️', '✨', '🌟', '🔥', '💫', '🪄', '⚡'];
@@ -791,14 +877,23 @@ class BotSession {
                         const text = (messageContent.conversation || messageContent.extendedTextMessage?.text || messageContent.imageMessage?.caption || messageContent.videoMessage?.caption || '').trim();
 
                         // --- INTERACTIVE RESPONSE HANDLING (NATIVE FLOW) ---
-                        if (type === 'interactiveResponseMessage') {
-                            const response = messageContent.interactiveResponseMessage;
-                            const buttonId = response.nativeFlowResponseMessage?.paramsJson ? JSON.parse(response.nativeFlowResponseMessage.paramsJson).id : null;
-                            
-                            if (buttonId) {
-                                await this.handleInteractiveResponse(from, msg, buttonId);
+                        if (type === 'interactiveResponseMessage' || type === 'listResponseMessage' || type === 'buttonsResponseMessage') {
+                            let buttonId = null;
+                            if (type === 'interactiveResponseMessage') {
+                                const paramsJson = messageContent.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson;
+                                if (paramsJson) {
+                                    try {
+                                        const params = JSON.parse(paramsJson);
+                                        buttonId = params.id || params.selectedId || params.rowId || params.selectedRowId || null;
+                                    } catch (e) {}
+                                }
+                            } else if (type === 'listResponseMessage') {
+                                buttonId = messageContent.listResponseMessage?.singleSelectReply?.selectedRowId || null;
+                            } else {
+                                buttonId = messageContent.buttonsResponseMessage?.selectedButtonId || null;
                             }
-                            return; // Exit after handling interaction
+                            if (buttonId) await this.handleInteractiveResponse(from, msg, buttonId);
+                            return;
                         }
 
                         // --- STANDARD POLL RESPONSE HANDLING (Legacy Fallback) ---
@@ -929,10 +1024,12 @@ class BotSession {
                                         case 'cmnds': {
                                             try {
                                                 const customName = botData.userNames[this.userId] || msg.pushName || 'there';
-                                                await this.sock.sendMessage(from, {
-                                                    text: buildBeautifulMenu(this, botData, customName)
-                                                }, { quoted: msg });
-                                                await this.sock.sendMessage(from, buildCategoryPicker(), { quoted: msg });
+                                                await sendWhatsAppInteractiveMessage(
+                                                    this.sock,
+                                                    from,
+                                                    buildCategoryPicker(buildBeautifulMenu(this, botData, customName)),
+                                                    { quoted: msg, prefix: this.currentPrefix }
+                                                );
                                                 this.sendLog('WhatsApp category menu sent', 'success');
                                             } catch (e) {
                                                 this.sendLog('Menu error: ' + e.message, 'error');
@@ -955,7 +1052,7 @@ class BotSession {
                                             const pingButtons = {
                                                 text: "⚡ *Want to test again?*",
                                                 footer: "BL@CKN1TE-NXS",
-                                                nativeFlow: [
+                                                interactiveButtons: [
                                                     {
                                                         name: "quick_reply",
                                                         buttonParamsJson: JSON.stringify({
@@ -965,7 +1062,7 @@ class BotSession {
                                                     }
                                                 ]
                                             };
-                                            await this.sock.sendMessage(from, pingButtons);
+                                            await sendWhatsAppInteractiveMessage(this.sock, from, pingButtons, { prefix: this.currentPrefix });
                                             break;
                                         }
 
@@ -992,7 +1089,7 @@ class BotSession {
                                             const buttonsMsg = {
                                                 text: "📞 *How would you like to contact the owner?*",
                                                 footer: "BL@CKN1TE-NXS Support",
-                                                nativeFlow: [
+                                                interactiveButtons: [
                                                     {
                                                         name: "quick_reply",
                                                         buttonParamsJson: JSON.stringify({
@@ -1017,7 +1114,7 @@ class BotSession {
                                                 ]
                                             };
                                             
-                                            await this.sock.sendMessage(from, buttonsMsg);
+                                            await sendWhatsAppInteractiveMessage(this.sock, from, buttonsMsg, { prefix: this.currentPrefix });
                                             break;
                                         }
 
@@ -1255,34 +1352,19 @@ class BotSession {
                     }, 3000);
 
                     if (!this.lastConnectMessageTime || (Date.now() - this.lastConnectMessageTime > 60 * 60 * 1000)) {
-                        // Connection banner with WhatsApp Native Flow Buttons
+                        // WhatsApp-native quick-start card (interactive button payload via relayMessage).
                         try {
-                            const bannerText = `♾️ 𝗕𝗟@𝗖𝗞𝗡𝟭𝗧𝗘-𝗡𝗫𝗦 𝗩𝟭𝟲 𝗖𝗢𝗡𝗡𝗘𝗖𝗧𝗘𝗗 ✅\n\nWelcome to the ultimate control panel.\nBot Name: *${this.userId}*\nNumber: *+${botNumClean}*\n\n_Prefixes: . / >_\n\n👇 *Click the button below to get started!*`;
-                            await this.sock.sendMessage(botNumber, { text: bannerText });
-                            
-                            await delay(1000);
-                            
-                            // Send Interactive Buttons (Connection Banner)
                             const bannerButtons = {
-                                text: "🚀 *QUICK START MENU*\n\n_Select an option to interact with the bot:_",
-                                footer: "BL@CKN1TE-NXS V16",
-                                nativeFlow: [
-                                    {
-                                        name: "quick_reply",
-                                        buttonParamsJson: JSON.stringify({ display_text: "📖 View Command Menu", id: "btn_menu" })
-                                    },
-                                    {
-                                        name: "quick_reply",
-                                        buttonParamsJson: JSON.stringify({ display_text: "⚡ Test Live Ping", id: "btn_ping" })
-                                    },
-                                    {
-                                        name: "quick_reply",
-                                        buttonParamsJson: JSON.stringify({ display_text: "👑 Contact Owner", id: "btn_owner" })
-                                    }
+                                text: `👋 *BL@CKN1TE-NXS V16 is connected*\n\n📱 +${botNumClean}\n${this.isPublic ? '🌍 Public mode' : '🔒 Private mode'}\n\nChoose an action or type ${this.currentPrefix}menu.`,
+                                footer: 'BL@CKN1TE-NXS',
+                                interactiveButtons: [
+                                    { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '📂 Open menu', id: 'btn_menu' }) },
+                                    { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '⚡ Ping', id: 'btn_ping' }) },
+                                    { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '👑 Owner', id: 'btn_owner' }) }
                                 ]
                             };
-                            
-                            await this.sock.sendMessage(botNumber, bannerButtons);
+                            await sendWhatsAppInteractiveMessage(this.sock, botNumber, bannerButtons, { prefix: this.currentPrefix });
+
 
                         } catch (e) {
                             this.sendLog(`Banner error: ${e.message}`, 'error');
@@ -1316,7 +1398,7 @@ class BotSession {
         }
 
         if (buttonId === 'btn_categories') {
-            await this.sock.sendMessage(from, buildCategoryPicker(), { quoted: msg });
+            await sendWhatsAppInteractiveMessage(this.sock, from, buildCategoryPicker(), { quoted: msg, prefix: this.currentPrefix });
             return;
         }
 
@@ -1327,7 +1409,7 @@ class BotSession {
                 await this.sock.sendMessage(from, { text: 'That category is unavailable. Type .menu to open the menu again.' }, { quoted: msg });
                 return;
             }
-            await this.sock.sendMessage(from, categoryMessage, { quoted: msg });
+            await sendWhatsAppInteractiveMessage(this.sock, from, categoryMessage, { quoted: msg, prefix: this.currentPrefix });
             return;
         }
 
