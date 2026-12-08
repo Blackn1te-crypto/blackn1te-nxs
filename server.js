@@ -32,7 +32,6 @@ if (majorVersion > 20 && !isKatabump) {
     console.warn(`⚠️ WARNING: You are running Node.js ${nodeVersion} on a platform that expects 20.x. Set package.json to 20.x for Render.`);
 }
 
-const baileys = require('@whiskeysockets/baileys');
 const {
     default: makeWASocket,
     useMultiFileAuthState,
@@ -43,7 +42,7 @@ const {
     jidNormalizedUser,
     Browsers,
     delay
-} = baileys;
+} = require('@whiskeysockets/baileys');
 const P = require('pino');
 const { OpenAI } = require('openai');
 
@@ -56,6 +55,7 @@ const PREFIXES = ['.', '/', '>'];
 const OWNER_SECRET = process.env.OWNER_SECRET || 'blacknite_owner_2025';
 const CMD_DIR = path.join(__dirname, 'commands');
 const AI_SECRET_KEY = process.env.AI_SECRET_KEY || 'blacknite_ai_2025';
+const APP_VERSION = '2.0 Max Pro';
 
 // ============================================================
 // ♾️ INFINITE CONNECTION FLAGS
@@ -201,7 +201,7 @@ app.get('/health', (req, res) => {
     res.json({
         status: 'ok',
         bot: settings.botName,
-        version: 'V16',
+        version: APP_VERSION,
         sessions: Object.keys(sessions).length,
         active: Object.values(sessions).filter(s => s.isConnected).length,
         uptime: process.uptime(),
@@ -353,250 +353,173 @@ function getOfflineAutoReply(text) {
 }
 
 // ============================================================
-// 💬 WHATSAPP-NATIVE CATEGORY MENU
+// 🎨 BL@CKN1TE-NXS 2.0 MAX PRO — PROFESSIONAL WHATSAPP MENU
 // ============================================================
-const MENU_CATEGORIES = {
-    '1': {
-        title: 'Everyday Controls',
-        description: 'Personal settings and bot status',
-        commands: [
-            ['ping', 'Live ping', 'Check response time and server status'],
-            ['alive', 'Bot status', 'See whether the bot is online'],
-            ['read', 'Read receipts', 'Manage read receipt settings'],
-            ['ghost', 'Ghost mode', 'Toggle ghost mode'],
-            ['autoreacts', 'Auto reactions', 'Manage automatic reactions'],
-            ['autotyping', 'Auto typing', 'Check or change typing status'],
-            ['autorespond', 'Auto replies', 'Check or change away replies'],
-            ['setprefix', 'Set prefix', 'Change the command prefix']
-        ]
-    },
-    '2': {
-        title: 'Music & Downloads',
-        description: 'Find and download media',
-        commands: [
-            ['song', 'Song / music', 'Search by song name'],
-            ['video', 'Video', 'Search for a video'],
-            ['dl', 'Download link', 'Download from a supported direct link'],
-            ['tiktok', 'TikTok', 'Download a TikTok link'],
-            ['insta', 'Instagram', 'Download an Instagram link'],
-            ['facebook', 'Facebook', 'Download a Facebook link'],
-            ['gdrive', 'Google Drive', 'Get a Drive file'],
-            ['apk', 'APK search', 'Search for an APK'],
-            ['dp', 'Profile picture', 'Get a profile picture']
-        ]
-    },
-    '3': {
-        title: 'AI & Creative Tools',
-        description: 'Images, voice and language tools',
-        commands: [
-            ['image', 'Create an image', 'Generate an image from a prompt'],
-            ['tts', 'Text to speech', 'Turn text into audio'],
-            ['translate', 'Translate', 'Translate a message'],
-            ['character', 'Character', 'Start a character interaction'],
-            ['emojimix', 'Emoji mix', 'Combine two emojis']
-        ]
-    },
-    '4': {
-        title: 'Everyday Utilities',
-        description: 'Useful tools, info and fun',
-        commands: [
-            ['weather', 'Weather', 'Get the weather for a city'],
-            ['qr', 'QR code', 'Create a QR code'],
-            ['shorten', 'Shorten a link', 'Create a shorter URL'],
-            ['calc', 'Calculator', 'Calculate an expression'],
-            ['joke', 'Random joke', 'Get a joke'],
-            ['meme', 'Random meme', 'Get a meme'],
-            ['freehosting', 'Free hosting', 'View free hosting options']
-        ]
-    },
-    '5': {
-        title: 'Safety & Privacy',
-        description: 'Protection and status preferences',
-        commands: [
-            ['antilink', 'Anti-link', 'Manage group link protection'],
-            ['anticall', 'Anti-call', 'Manage call protection'],
-            ['antidelete', 'Anti-delete', 'Manage deleted-message recovery'],
-            ['antistatus', 'Anti-status', 'Manage status protection'],
-            ['status', 'Auto status', 'Manage status actions'],
-            ['autoread', 'Auto-read', 'Manage automatic status reading'],
-            ['online', 'Online status', 'Manage online presence'],
-            ['private', 'Private mode', 'Restrict bot access to owner']
-        ]
-    },
-    '6': {
-        title: 'Group Tools',
-        description: 'Manage group conversations',
-        commands: [
-            ['groupinfo', 'Group info', 'View group details'],
-            ['hidetag', 'Hidden tag', 'Send a message to all members'],
-            ['tagall', 'Tag everyone', 'Mention all group members'],
-            ['kick', 'Remove a member', 'Remove a tagged member'],
-            ['kickoffline', 'Offline cleanup', 'Manage inactive members'],
-            ['setname', 'Rename group', 'Change the group name'],
-            ['accept', 'Accept requests', 'Manage group join requests']
-        ]
-    },
-    '7': {
-        title: 'Blackn1te Hub',
-        description: 'Official projects and tools',
-        commands: [
-            ['websites', 'Websites', 'Open the Blackn1te websites menu'],
-            ['trihat', 'Tri-Hat tools', 'Open the Tri-Hat tools menu']
-        ]
-    },
-    '8': {
-        title: 'Owner & Settings',
-        description: 'Owner contact and bot controls',
-        commands: [
-            ['owner', 'Contact the owner', 'View contact options'],
-            ['settings', 'Bot settings', 'Open bot settings'],
-            ['public', 'Public mode', 'Allow public command access'],
-            ['incisive-drop', 'Premium access', 'Open the premium information']
-        ]
-    }
-};
-
-const PUBLIC_MENU_COMMANDS = new Set([
-    'ping', 'alive', 'song', 'video', 'dl', 'tiktok', 'insta', 'facebook', 'gdrive',
-    'apk', 'dp', 'image', 'tts', 'translate', 'character', 'emojimix', 'weather',
-    'qr', 'shorten', 'calc', 'joke', 'meme', 'freehosting', 'groupinfo', 'websites', 'trihat'
-]);
-
 function buildBeautifulMenu(session, botData, customName) {
-    const access = session.isPublic ? '🌍 Public' : '🔒 Private';
     const prefix = session.currentPrefix || '.';
-    const categoryNames = Object.values(MENU_CATEGORIES).map(category => category.title).join('  ·  ');
-    return `👋 *BL@CKN1TE-NXS*\n*Your WhatsApp assistant*\n\nHi ${customName || 'there'} — I’m ready to help.\n🟢 Online  ·  ${access}\n\n*Categories:* ${categoryNames}\n\nTap *Choose a category* below to open its command list.\n_Quick access: ${prefix}ping  ·  ${prefix}owner  ·  ${prefix}alive_`;
-}
+    const state = enabled => enabled ? '🟢 ACTIVE' : '🔴 IDLE';
+    const mode = session.isPublic ? '🌍 PUBLIC' : '🔐 PRIVATE';
+    const user = customName || 'User';
+    const sessionId = String(session.userId || 'session').slice(0, 20);
+    const connectionState = session.isConnected ? '🟢 CONNECTED' : '🟠 RECONNECTING';
+    const uptime = formatUptime(Math.floor(process.uptime()));
+    const statusRows = [
+        `│ 🧠 AI Engine: ${state(session.aiEnabled)}`,
+        `│ ⌨️ Auto-Typing: ${state(session.autoTyping)}`,
+        `│ 💬 Auto-Reply: ${state(session.autoRespond)}`,
+        `│ 👻 Ghost Mode: ${state(session.readReceipts === false)}`,
+        `│ 📖 Auto-Read: ${state(session.readReceipts !== false)}`,
+        `│ ✨ Auto-React: ${state(session.autoReact)}`,
+        `│ 🗑️ Anti-Delete: ${state(!!botData.antiDelete?.[session.userId])}`,
+        `│ 🛡️ Anti-Status: ${state(!!botData.statusSettings?.[session.userId]?.autoStatus)}`,
+        `│ 🔗 Anti-Link: ${state(!!botData.antilinkGroups?.[session.userId])}`,
+        `│ 📵 Anti-Call: ${state(!!botData.antiCall?.[session.userId])}`
+    ].join('\n');
 
-function buildCategoryPicker(menuText = '👋 *BL@CKN1TE-NXS*\nChoose a category to see its commands.') {
-    return {
-        text: `${menuText}\n\n📂 *Browse categories*\nTap a category to open its command list.`,
-        footer: 'BL@CKN1TE-NXS  ·  Help is one tap away',
-        interactiveButtons: [
-            {
-                name: 'single_select',
-                buttonParamsJson: JSON.stringify({
-                    title: 'Choose a category',
-                    sections: [{
-                        title: 'COMMAND CATEGORIES',
-                        rows: Object.entries(MENU_CATEGORIES).map(([id, category]) => ({
-                            title: category.title,
-                            description: category.description,
-                            id: `cat_${id}`
-                        }))
-                    }]
-                })
-            }
-        ]
-    };
-}
-
-function buildCategoryCommandList(categoryId) {
-    const category = MENU_CATEGORIES[categoryId];
-    if (!category) return null;
-    const rows = category.commands.map(([command, label, description]) => ({
-        title: label,
-        description,
-        id: `cmd_run:${command}`
-    }));
-    rows.push({ title: '‹ All categories', description: 'Return to the category menu', id: 'btn_categories' });
-    return {
-        text: `*${category.title}*\n${category.description}\n\nSelect a command to continue.`,
-        footer: 'BL@CKN1TE-NXS',
-        interactiveButtons: [{
-            name: 'single_select',
-            buttonParamsJson: JSON.stringify({
-                title: 'Choose a command',
-                sections: [{ title: category.title.toUpperCase(), rows }]
-            })
-        }]
-    };
-}
-
-
-// Baileys does not serialize a top-level `nativeFlow` key in sendMessage().
-// Build the protobuf message explicitly and relay it with WhatsApp's native-flow nodes.
-function buildInteractiveTextFallback(payload, prefix = '.') {
-    const lines = [payload.text || 'BL@CKN1TE-NXS menu'];
-    for (const button of payload.interactiveButtons || []) {
-        let data = {};
-        try { data = JSON.parse(button.buttonParamsJson || '{}'); } catch (e) {}
-        if (button.name === 'single_select') {
-            for (const section of data.sections || []) {
-                for (const row of section.rows || []) {
-                    if (String(row.id || '').startsWith('cat_')) {
-                        const category = MENU_CATEGORIES[String(row.id).slice(4)];
-                        if (category) lines.push(`\n*${row.title}:* ${category.commands.map(([cmd]) => `${prefix}${cmd}`).join(' · ')}`);
-                    } else if (String(row.id || '').startsWith('cmd_run:')) {
-                        lines.push(`\n• ${row.title}: ${prefix}${String(row.id).slice(8)}`);
-                    } else if (row.id === 'btn_categories') {
-                        lines.push(`\n• ${row.title}: type ${prefix}menu`);
-                    }
-                }
-            }
-        } else if (button.name === 'quick_reply') {
-            if (data.id === 'btn_ping') lines.push(`\n• ${data.display_text}: ${prefix}ping`);
-            else if (data.id === 'btn_owner') lines.push(`\n• ${data.display_text}: ${prefix}owner`);
-            else if (data.id === 'btn_menu') lines.push(`\n• ${data.display_text}: ${prefix}menu`);
+    const categories = [
+        {
+            icon: '⚙️', title: '01 · USER CORE', rows: [
+                ['menu', 'open this menu'], ['read', '<on|off|default>'], ['ghost', '<on|off>'],
+                ['autoreacts', '<on|off>'], ['ai', '<key> <on|off|prompt>'], ['autotyping', '<on|off>'],
+                ['autorespond', '<on|off>'], ['setprefix', '<symbol>'], ['ping', 'latency check'],
+                ['alive', 'live status'], ['owner', 'owner contact'], ['incisive-drop', 'premium info'],
+                ['blackn1te', 'premium info']
+            ]
+        },
+        {
+            icon: '🎬', title: '02 · MEDIA VAULT', rows: [
+                ['play', '<song name>'], ['song', '<name|url>'], ['video', '<name|url>'],
+                ['ytmp4', '<url>'], ['dl', '<direct url>'], ['tiktok', '<url>'], ['insta', '<url>'],
+                ['facebook', '<url>'], ['gdrive', '<url>'], ['mf', '<url>'], ['apk', 'APK search'],
+                ['dp', 'profile picture'], ['vv', 'view-once media']
+            ]
+        },
+        {
+            icon: '🧠', title: '03 · AI & CREATIVE TOOLS', rows: [
+                ['image', '<prompt>'], ['tts', '<text|language|voice>'], ['translate', 'reply to text'],
+                ['character', '@mention'], ['emojimix', '<emoji> + <emoji>']
+            ]
+        },
+        {
+            icon: '🛠️', title: '04 · EVERYDAY UTILITIES', rows: [
+                ['weather', '<city>'], ['qr', '<text|url>'], ['shorten', '<url>'], ['calc', '<expression>'],
+                ['joke', 'random joke'], ['meme', 'random meme'], ['freehosting', 'hosting options']
+            ]
+        },
+        {
+            icon: '🛡️', title: '05 · SAFETY & ADMIN', rows: [
+                ['private', 'restrict access'], ['public', 'allow public access'], ['autoread', '<on|off>'],
+                ['status', '<on|off|like|seen>'], ['anticall', '<on|off>'], ['antidelete', '<on|off>'],
+                ['antilink', '<on|off|kick>'], ['antistatus', '<on|off>'], ['kickoffline', '<on|off>'],
+                ['online', 'online presence']
+            ]
+        },
+        {
+            icon: '👥', title: '06 · GROUP TOOLS', rows: [
+                ['hidetag', '<message>'], ['tagall', '<message>'], ['setname', '<name>'], ['kick', '@user'],
+                ['groupinfo', 'group details'], ['accept', 'join requests'], ['hack', 'group tool']
+            ]
+        },
+        {
+            icon: '🌐', title: '07 · BL@CKN1TE HUB', rows: [
+                ['websites', 'official websites'], ['trihat', 'Tri-Hat tools']
+            ]
+        },
+        {
+            icon: '👑', title: '08 · OWNER ZONE', rows: [
+                ['settings', 'bot settings']
+            ]
         }
-    }
-    return `${lines.join('\n')}\n\n_Interactive controls were unavailable in this Baileys build; use the listed commands._`;
+    ];
+
+    const categoryText = categories.map(category => {
+        const rows = category.rows.map(([command, usage]) =>
+            `│  ▸ *${prefix}${command}* — ${usage}`
+        ).join('\n');
+        return `╭─〔 *${category.icon} ${category.title}* 〕\n${rows}\n╰────────────────────────`;
+    }).join('\n\n');
+
+    return [
+        `╭━━━〔 *BL@CKN1TE-NXS* 〕━━━━━━━━━━╮`,
+        `│ *${toBold(APP_VERSION.toUpperCase())}*  ·  *PROFESSIONAL CONTROL CENTER*`,
+        `│ 🎩 The Incisive Tri-Hat Hacker`,
+        `╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯`,
+        '',
+        `╭─〔 *👤 OPERATOR & SESSION* 〕`,
+        `│ Welcome, *${user}*`,
+        `│ Session: *${sessionId}*`,
+        `│ Link: ${connectionState}  ·  Access: *${mode}*`,
+        `│ Runtime: *${uptime}*  ·  Prefix: *${prefix}*`,
+        `╰────────────────────────`,
+        '',
+        `╭─〔 *⚙️ LIVE SYSTEMS* 〕`,
+        statusRows,
+        `│ ♾️ Connection supervisor: *${session.watchdogInterval ? 'ACTIVE' : 'STARTING'}*`,
+        `│ 🌐 App health monitor: *${healthKeepAliveTimer ? 'ACTIVE' : 'STARTING'}*`,
+        `╰────────────────────────`,
+        '',
+        `╭━━〔 *▣ COMMAND CENTER · 08 CATEGORIES* 〕━━╮`,
+        `│ Browse by section below; send any command as text.`,
+        `╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯`,
+        '',
+        categoryText,
+        '',
+        `╭─〔 *🚀 QUICK START* 〕`,
+        `│ Example: *${prefix}weather Harare*`,
+        `│ Help: *${prefix}menu*  ·  Status: *${prefix}alive*  ·  Owner: *${prefix}owner*`,
+        `╰────────────────────────`,
+        '',
+        `_BL@CKN1TE-NXS ${APP_VERSION} · MAX PRO_`
+    ].join('\n');
 }
 
-async function sendWhatsAppInteractiveMessage(sock, jid, payload, options = {}) {
-    const generateWAMessageFromContent = baileys.generateWAMessageFromContent || baileys.Utils?.generateWAMessageFromContent;
-    const generateMessageIDV2 = baileys.generateMessageIDV2 || baileys.Utils?.generateMessageIDV2 || baileys.generateMessageID || baileys.Utils?.generateMessageID;
+async function sendMenuWithLogo(sock, jid, session, botData, customName) {
+    const menuText = buildBeautifulMenu(session, botData, customName);
+    const prefix = session.currentPrefix || '.';
+    const caption = `👋 *BL@CKN1TE-NXS ${APP_VERSION}*\n🟢 Session: ${session.isConnected ? 'Connected' : 'Reconnecting'} · ${session.isPublic ? '🌍 Public' : '🔐 Private'}\nType *${prefix}menu* to reopen this command center.`;
+    let logoBuffer = null;
+
+    const localLogo = process.env.MENU_LOGO_PATH
+        ? path.resolve(__dirname, process.env.MENU_LOGO_PATH)
+        : path.join(__dirname, 'logo.png');
     try {
-        if (typeof generateWAMessageFromContent !== 'function' || typeof sock?.relayMessage !== 'function') {
-            throw new Error('This Baileys package does not expose generateWAMessageFromContent/relayMessage.');
-        }
-        const buttons = payload.interactiveButtons || [];
-        if (!buttons.length) throw new Error('Interactive button list is empty.');
-        const userJid = sock.user?.id;
-        const messageId = typeof generateMessageIDV2 === 'function' ? generateMessageIDV2(userJid) : undefined;
-        const interactiveMessage = {
-            body: { text: payload.text || '' },
-            nativeFlowMessage: {
-                buttons: buttons.map(button => ({
-                    name: button.name,
-                    buttonParamsJson: button.buttonParamsJson
-                }))
-            }
-        };
-        if (payload.footer) interactiveMessage.footer = { text: payload.footer };
-        if (payload.title) interactiveMessage.header = { title: payload.title };
-
-        const fullMessage = await generateWAMessageFromContent(
-            jid,
-            { interactiveMessage },
-            { userJid, ...(messageId ? { messageId } : {}), ...(options.quoted ? { quoted: options.quoted } : {}) }
-        );
-        if (!fullMessage?.message || !fullMessage?.key?.id) {
-            throw new Error('Baileys could not create the interactive message envelope.');
-        }
-
-        const isGroup = String(jid).endsWith('@g.us');
-        const additionalNodes = [{
-            tag: 'biz',
-            attrs: {},
-            content: [{
-                tag: 'interactive',
-                attrs: { type: 'native_flow', v: '1' },
-                content: [{ tag: 'native_flow', attrs: { v: '9', name: 'mixed' } }]
-            }]
-        }];
-        if (!isGroup) additionalNodes.push({ tag: 'bot', attrs: { biz_bot: '1' } });
-
-        await sock.relayMessage(jid, fullMessage.message, {
-            messageId: fullMessage.key.id,
-            additionalNodes
-        });
-        return fullMessage;
+        if (fs.existsSync(localLogo)) logoBuffer = fs.readFileSync(localLogo);
     } catch (error) {
-        console.error('[MENU] Native-flow send failed; using readable command fallback:', error.message);
-        return sock.sendMessage(jid, { text: buildInteractiveTextFallback(payload, options.prefix || '.') }, options.quoted ? { quoted: options.quoted } : {});
+        console.warn('[MENU] Local logo read failed:', error.message);
     }
+
+    if (!logoBuffer) {
+        const logoUrls = [
+            process.env.MENU_LOGO_URL,
+            'https://blackn1te-nxs-1.onrender.com/logo.png',
+            'https://raw.githubusercontent.com/Blackn1te-crypto/BLACKN1TE-NXS/main/logo.png'
+        ].filter(Boolean);
+        for (const logoUrl of [...new Set(logoUrls)]) {
+            try {
+                const response = await axios.get(logoUrl, {
+                    responseType: 'arraybuffer', timeout: 8000,
+                    maxContentLength: 5 * 1024 * 1024,
+                    headers: { 'User-Agent': 'BL@CKN1TE-NXS/2.0-Max-Pro' }
+                });
+                const contentType = String(response.headers?.['content-type'] || '').toLowerCase();
+                if (contentType.startsWith('image/')) {
+                    logoBuffer = Buffer.from(response.data);
+                    break;
+                }
+            } catch (error) {
+                console.warn(`[MENU] Logo source unavailable (${logoUrl}): ${error.message}`);
+            }
+        }
+    }
+
+    if (logoBuffer?.length) {
+        try {
+            await sock.sendMessage(jid, { image: logoBuffer, caption });
+        } catch (error) {
+            console.warn('[MENU] Logo image delivery failed; delivering text menu:', error.message);
+        }
+    }
+    await sock.sendMessage(jid, { text: menuText });
 }
 
 const LIGHTNING_EMOJIS = ['⚡', '🌩️', '⚡️', '✨', '🌟', '🔥', '💫', '🪄', '⚡'];
@@ -607,14 +530,38 @@ function getRandomReaction() { return RANDOM_REACTIONS[Math.floor(Math.random() 
 // 🚀 HARD-CORE MULTI-TIER DOWNLOAD ENGINE
 // ============================================================
 async function fetchDownload(query, type = 'audio') {
+    // Array of API configurations to try sequentially
     const apiEndpoints = [
-        { url: `https://api.nexoracle.com/downloaders/ytdl?q=${encodeURIComponent(query)}&apikey=free`, audioPath: 'result.audio', videoPath: 'result.video', urlPath: 'result.url' },
-        { url: type === 'audio' ? `https://api.zenkey.my.id/download/ytmp3?url=${encodeURIComponent(query)}` : `https://api.zenkey.my.id/download/ytmp4?url=${encodeURIComponent(query)}`, audioPath: 'result.url', videoPath: 'result.url', urlPath: 'result.url' },
-        { url: type === 'audio' ? `https://api.vreden.my.id/api/ytmp3?url=${encodeURIComponent(query)}` : `https://api.vreden.my.id/api/ytmp4?url=${encodeURIComponent(query)}`, audioPath: 'result.download', videoPath: 'result.download', urlPath: 'result.download' },
-        { url: type === 'audio' ? `https://api.yupra.my.id/api/downloader/ytmp3?url=${encodeURIComponent(query)}` : `https://api.yupra.my.id/api/downloader/ytmp4?url=${encodeURIComponent(query)}`, audioPath: 'data.url', videoPath: 'data.url', urlPath: 'data.url' },
-        { url: type === 'audio' ? `https://itzpire.com/download/ytmp3?url=${encodeURIComponent(query)}` : `https://itzpire.com/download/ytmp4?url=${encodeURIComponent(query)}`, audioPath: 'data.download', videoPath: 'data.download', urlPath: 'data.download' }
+        // 1. NexOracle (Your original)
+        { 
+            url: `https://api.nexoracle.com/downloaders/ytdl?q=${encodeURIComponent(query)}&apikey=free`, 
+            audioPath: 'result.audio', videoPath: 'result.video', urlPath: 'result.url' 
+        },
+        // 2. Zenkey (Free, no key)
+        { 
+            url: type === 'audio' ? `https://api.zenkey.my.id/download/ytmp3?url=${encodeURIComponent(query)}` : `https://api.zenkey.my.id/download/ytmp4?url=${encodeURIComponent(query)}`, 
+            audioPath: 'result.url', videoPath: 'result.url', urlPath: 'result.url'
+        },
+        // 3. Vreden API (Free, no key)
+        {
+            url: type === 'audio' ? `https://api.vreden.my.id/api/ytmp3?url=${encodeURIComponent(query)}` : `https://api.vreden.my.id/api/ytmp4?url=${encodeURIComponent(query)}`,
+            audioPath: 'result.download', videoPath: 'result.download', urlPath: 'result.download'
+        },
+        // 4. Yupra (Free, no key)
+        {
+            url: type === 'audio' ? `https://api.yupra.my.id/api/downloader/ytmp3?url=${encodeURIComponent(query)}` : `https://api.yupra.my.id/api/downloader/ytmp4?url=${encodeURIComponent(query)}`,
+            audioPath: 'data.url', videoPath: 'data.url', urlPath: 'data.url'
+        },
+        // 5. Itzpire API
+        {
+            url: type === 'audio' ? `https://itzpire.com/download/ytmp3?url=${encodeURIComponent(query)}` : `https://itzpire.com/download/ytmp4?url=${encodeURIComponent(query)}`,
+            audioPath: 'data.download', videoPath: 'data.download', urlPath: 'data.download'
+        }
     ];
+
+    // Helper to extract nested paths safely
     const getDeep = (obj, path) => path.split('.').reduce((acc, part) => acc && acc[part], obj);
+
     for (const api of apiEndpoints) {
         try {
             const res = await axios.get(api.url, { timeout: 15000 });
@@ -622,12 +569,18 @@ async function fetchDownload(query, type = 'audio') {
                 let downloadUrl = null;
                 if (type === 'audio') downloadUrl = getDeep(res.data, api.audioPath);
                 else if (type === 'video') downloadUrl = getDeep(res.data, api.videoPath);
+                
+                // Fallback to generic URL if specific type isn't found
                 if (!downloadUrl) downloadUrl = getDeep(res.data, api.urlPath);
+                
                 if (downloadUrl) return downloadUrl;
             }
-        } catch (e) { continue; }
+        } catch (e) {
+            // Silently continue to next API
+            continue; 
+        }
     }
-    return null;
+    return null; // All APIs failed
 }
 
 // ============================================================
@@ -641,8 +594,10 @@ class BotSession {
         this.aiEnabled = false;
         this.autoTyping = true; 
         this.autoRespond = false; 
+
         const persistedRead = botData.readSettings?.[userId]?.enabled;
         this.readReceipts = (persistedRead === undefined) ? true : persistedRead;
+
         this.autoReact = botData.statusSettings[userId]?.autoReact || false;
         this.isPublic = botData.statusSettings[userId]?.isPublic || false;
         this.authPath = path.join(AUTH_DIR, userId);
@@ -658,11 +613,11 @@ class BotSession {
         this.lastReconnectLog = 0;
         this.everConnected = false;
         this.currentPrefix = botData.customPrefix[userId] || '.';
-        this.activePolls = {}; 
     }
 
     sendLog(message, type = 'info') {
-        if (this.silentMode && this.everConnected && type === 'warning' && /reconnect|closed|retry|attempt/i.test(message)) {
+        if (this.silentMode && this.everConnected && type === 'warning' &&
+            /reconnect|closed|retry|attempt/i.test(message)) {
             const now = Date.now();
             if (now - this.lastReconnectLog < 10 * 60 * 1000) return;
             this.lastReconnectLog = now;
@@ -692,28 +647,44 @@ class BotSession {
         aiMemory[userJid].push({ role: "user", content: userMessage });
         if (aiMemory[userJid].length > 10) aiMemory[userJid].shift();
 
+        // 1. Try Primary AI (Groq/OpenAI)
         if (openai) {
             try {
                 const completion = await openai.chat.completions.create({
                     model: process.env.AI_MODEL || "gpt-3.5-turbo",
-                    messages: [{ role: "system", content: "You are BL@CKN1TE-NXS, a highly intelligent, premium assistant. You can perform multiple tasks, write code, solve math, and chat naturally. Respond concisely." }, ...aiMemory[userJid]],
+                    messages: [
+                        { role: "system", content: "You are BL@CKN1TE-NXS, a highly intelligent, premium assistant. You can perform multiple tasks, write code, solve math, and chat naturally. Respond concisely." },
+                        ...aiMemory[userJid]
+                    ],
                     max_tokens: 300
                 });
                 const response = completion.choices[0].message.content.trim();
                 aiMemory[userJid].push({ role: "assistant", content: response });
                 return response;
-            } catch (e) {}
+            } catch (e) { 
+                console.warn('[AI] Primary failed, trying Gemini...'); 
+            }
         }
 
+        // 2. Try Gemini Fallback
         const GEMINI_KEY = 'AQ.Ab8RN6IWM5YrnzXvc5IKTPuWciEEOXbjZDrtWQG9F1-bJFJ6Yw';
         try {
-            const geminiRes = await axios.post('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', { contents: [{ parts: [{ text: `You are BL@CKN1TE-NXS. Respond concisely:\n\nUser: ${userMessage}` }] }] }, { headers: { 'Content-Type': 'application/json', 'X-goog-api-key': GEMINI_KEY }, timeout: 15000 });
+            const geminiRes = await axios.post(
+                'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',
+                {
+                    contents: [{ parts: [{ text: `You are BL@CKN1TE-NXS. Respond concisely:\n\nUser: ${userMessage}` }] }]
+                },
+                { headers: { 'Content-Type': 'application/json', 'X-goog-api-key': GEMINI_KEY }, timeout: 15000 }
+            );
             const gemText = geminiRes?.data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
             if (gemText) {
                 aiMemory[userJid].push({ role: "assistant", content: gemText });
                 return gemText;
             }
-        } catch (e) {}
+        } catch (e) { 
+            console.warn('[AI] Gemini fallback failed.'); 
+        }
+
         return "⚠️ AI Core is currently offline or API keys missing.";
     }
 
@@ -875,42 +846,6 @@ class BotSession {
                         let type = Object.keys(messageContent)[0];
                         const text = (messageContent.conversation || messageContent.extendedTextMessage?.text || messageContent.imageMessage?.caption || messageContent.videoMessage?.caption || '').trim();
 
-                        // --- INTERACTIVE RESPONSE HANDLING (NATIVE FLOW) ---
-                        if (type === 'interactiveResponseMessage' || type === 'listResponseMessage' || type === 'buttonsResponseMessage') {
-                            let buttonId = null;
-                            if (type === 'interactiveResponseMessage') {
-                                const paramsJson = messageContent.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson;
-                                if (paramsJson) {
-                                    try {
-                                        const params = JSON.parse(paramsJson);
-                                        buttonId = params.id || params.selectedId || params.rowId || params.selectedRowId || null;
-                                    } catch (e) {}
-                                }
-                            } else if (type === 'listResponseMessage') {
-                                buttonId = messageContent.listResponseMessage?.singleSelectReply?.selectedRowId || null;
-                            } else {
-                                buttonId = messageContent.buttonsResponseMessage?.selectedButtonId || null;
-                            }
-                            if (buttonId) await this.handleInteractiveResponse(from, msg, buttonId);
-                            return;
-                        }
-
-                        // --- STANDARD POLL RESPONSE HANDLING (Legacy Fallback) ---
-                        if (type === 'pollCreationMessageV3' || type === 'pollCreationMessage') return; 
-                        
-                        let selectedOption = null;
-                        let pollId = null;
-                        if (type === 'pollUpdateMessage') {
-                            const pollUpdate = messageContent.pollUpdateMessage;
-                            if (pollUpdate && pollUpdate.vote) {
-                                pollId = pollUpdate.pollCreationMessageKey?.id;
-                                const decrypted = await this.sock.decryptPollVote(msg);
-                                if (decrypted && decrypted.selectedOptions && decrypted.selectedOptions.length > 0) {
-                                    selectedOption = decrypted.selectedOptions[0];
-                                }
-                            }
-                        }
-
                         if (!isMe && !isStatus) {
                             if (this.readReceipts !== false) handleAutoread(this.sock, msg, this).catch(() => {});
                             else { try { this.sock.sendPresenceUpdate('available'); } catch (e) {} }
@@ -1022,20 +957,15 @@ class BotSession {
                                         case 'start':
                                         case 'cmnds': {
                                             try {
-                                                const customName = botData.userNames[this.userId] || msg.pushName || 'there';
-                                                await this.sock.sendMessage(from, {
-                                                    text: buildBeautifulMenu(this, botData, customName)
-                                                }, { quoted: msg });
-                                                await sendWhatsAppInteractiveMessage(
-                                                    this.sock,
-                                                    from,
-                                                    buildCategoryPicker(),
-                                                    { quoted: msg, prefix: this.currentPrefix }
-                                                );
-                                                this.sendLog('WhatsApp category menu sent', 'success');
-                                            } catch (e) {
-                                                this.sendLog('Menu error: ' + e.message, 'error');
-                                            }
+                                                for (let i = 0; i < 3; i++) {
+                                                    const lightning = LIGHTNING_EMOJIS[Math.floor(Math.random() * LIGHTNING_EMOJIS.length)];
+                                                    this.sock.sendMessage(from, { react: { text: lightning, key: msg.key } }).catch(() => {});
+                                                    await delay(250);
+                                                }
+                                                const customName = botData.userNames[this.userId] || msg.pushName || 'User';
+                                                await sendMenuWithLogo(this.sock, from, this, botData, customName);
+                                                this.sendLog('2.0 Max Pro menu sent ✅', 'success');
+                                            } catch (e) { this.sendLog('Menu error: ' + e.message, 'error'); }
                                             break;
                                         }
 
@@ -1044,32 +974,12 @@ class BotSession {
                                             const sent = await this.sock.sendMessage(from, { text: '⚡ *Pinging...*' });
                                             const latency = Date.now() - start;
                                             const hostStr = isKatabump ? 'Katabump (Node 26)' : (isRender ? 'Render (Node 20)' : 'Local');
-                                            
-                                            // Send Interactive Buttons (Ping)
-                                            await this.sock.sendMessage(from, { 
-                                                text: `🚀 *LIVE PING RECORD*\n\n⚡ Latency: *${latency} ms*\n🌐 Server: *${hostStr}*\n📦 Node: *${process.version}*\n♾️ Uptime: *${formatUptime(Math.floor(process.uptime()))}*\n♾️ Status: *Infinite Active*`,
-                                                edit: sent.key 
-                                            });
-
-                                            const pingButtons = {
-                                                text: "⚡ *Want to test again?*",
-                                                footer: "BL@CKN1TE-NXS",
-                                                interactiveButtons: [
-                                                    {
-                                                        name: "quick_reply",
-                                                        buttonParamsJson: JSON.stringify({
-                                                            display_text: "🔄 Run Live Ping",
-                                                            id: "btn_ping_again"
-                                                        })
-                                                    }
-                                                ]
-                                            };
-                                            await sendWhatsAppInteractiveMessage(this.sock, from, pingButtons, { prefix: this.currentPrefix });
+                                            await this.sock.sendMessage(from, { text: `🚀 *LIVE PING RECORD*\n\n⚡ Latency: *${latency} ms*\n🌐 Server: *${hostStr}*\n📦 Node: *${process.version}*\n♾️ Uptime: *${formatUptime(Math.floor(process.uptime()))}*\n♾️ Status: *Infinite Active*`, edit: sent.key });
                                             break;
                                         }
 
                                         case 'alive': {
-                                            await this.safeReply(from, msg, { text: `♾️ *BL@CKN1TE-NXS V16 IS ALIVE* ♾️\n\n✅ Anti-Sleep: Active\n✅ Anti-Drop: Active\n✅ AI Memory: ${this.aiEnabled ? 'ON' : 'OFF'}\n✅ Auto-Typing: ${this.autoTyping ? 'ON' : 'OFF'}\n✅ Auto-Reply: ${this.autoRespond ? 'ON' : 'OFF'}\n\n_Uptime: ${formatUptime(Math.floor(process.uptime()))}_` });
+                                            await this.safeReply(from, msg, { text: `♾️ *BL@CKN1TE-NXS ${APP_VERSION.toUpperCase()}*\n\n🔗 WhatsApp link: *${this.isConnected ? 'CONNECTED' : 'RECONNECTING'}*\n🛡️ App health monitor: *${healthKeepAliveTimer ? 'RUNNING' : 'STARTING'}*\n♻️ Session supervisor: *${this.watchdogInterval ? 'ACTIVE' : 'STARTING'}*\n🧠 AI Memory: *${this.aiEnabled ? 'ON' : 'OFF'}*\n⌨️ Auto-Typing: *${this.autoTyping ? 'ON' : 'OFF'}*\n💬 Auto-Reply: *${this.autoRespond ? 'ON' : 'OFF'}*\n\n_Uptime: ${formatUptime(Math.floor(process.uptime()))}_` });
                                             break;
                                         }
 
@@ -1077,46 +987,11 @@ class BotSession {
                                             try {
                                                 await this.sock.sendMessage(from, { 
                                                     image: { url: './owner_image.jpg' }, 
-                                                    caption: `👑 *OWNER & CONTACT INFO* 👑\n\n👤 *Name:* BL@CKN1TE\n🎩 *Alias:* The Incisive Tri-Hat Hacker\n\n_Click a button below to view details._` 
+                                                    caption: `👑 *OWNER & CONTACT INFO* 👑\n\n👤 *Name:* BL@CKN1TE\n🎩 *Alias:* The Incisive Tri-Hat Hacker\n\n📱 *NUMBERS:*\n1️⃣ +27 75 265 8738 🇿🇦\n2️⃣ +263 78 054 0231 🇿🇼\n3️⃣ +263 71 479 9483 🇿🇼 (Backup)\n\n📧 *EMAILS:*\n📩 blackn1te.trihat@gmail.com\n📩 blackn1te.incisive.trihat@gmail.com\n📩 blackn1te@protonmail.com\n\n🌐 *Site:* blackn1te-nxs-1.onrender.com\n\n_Do not spam the owner._` 
                                                 });
                                             } catch (e) {
-                                                await this.sock.sendMessage(from, { 
-                                                    text: `👑 *OWNER & CONTACT INFO* 👑\n\n👤 *Name:* BL@CKN1TE\n🎩 *Alias:* The Incisive Tri-Hat Hacker\n\n_Click a button below to view details._` 
-                                                });
+                                                await this.safeReply(from, msg, { text: '👑 *Owner:* BL@CKN1TE\n📱 *Numbers:* +27 75 265 8738 / +263 78 054 0231 / +263 71 479 9483\n📧 *Emails:* blackn1te.trihat@gmail.com, blackn1te.incisive.trihat@gmail.com, blackn1te@protonmail.com' });
                                             }
-                                            
-                                            await delay(1000);
-                                            
-                                            // Send Interactive Buttons (Contact Owner)
-                                            const buttonsMsg = {
-                                                text: "📞 *How would you like to contact the owner?*",
-                                                footer: "BL@CKN1TE-NXS Support",
-                                                interactiveButtons: [
-                                                    {
-                                                        name: "quick_reply",
-                                                        buttonParamsJson: JSON.stringify({
-                                                            display_text: "📱 Phone Numbers",
-                                                            id: "btn_owner_phones"
-                                                        })
-                                                    },
-                                                    {
-                                                        name: "quick_reply",
-                                                        buttonParamsJson: JSON.stringify({
-                                                            display_text: "📧 Email Addresses",
-                                                            id: "btn_owner_emails"
-                                                        })
-                                                    },
-                                                    {
-                                                        name: "quick_reply",
-                                                        buttonParamsJson: JSON.stringify({
-                                                            display_text: "🌐 Official Website",
-                                                            id: "btn_owner_website"
-                                                        })
-                                                    }
-                                                ]
-                                            };
-                                            
-                                            await sendWhatsAppInteractiveMessage(this.sock, from, buttonsMsg, { prefix: this.currentPrefix });
                                             break;
                                         }
 
@@ -1327,13 +1202,13 @@ class BotSession {
                     if (persistedRead !== undefined) this.readReceipts = persistedRead;
 
                     this.sendLog('━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
-                    this.sendLog('🎉 SESSION LINKED — INFINITE MODE', 'success');
+                    this.sendLog(`✅ ${APP_VERSION.toUpperCase()} — WHATSAPP SESSION LINKED`, 'success');
                     this.sendLog(`👤 Bot: ${this.userId}`, 'success');
                     this.sendLog(`📱 Number: +${botNumClean}`, 'success');
                     this.sendLog(`🌍 Mode: ${this.isPublic ? 'PUBLIC' : 'PRIVATE'}`, 'info');
                     this.sendLog(`📖 Read: ${this.readReceipts ? 'ON' : 'OFF'}`, 'info');
                     this.sendLog(`🔣 Prefixes: . / >`, 'info');
-                    this.sendLog(`♾️ Lifetime Mode: ENABLED`, 'success');
+                    this.sendLog('♾️ Session supervisor: ACTIVE', 'success');
                     this.sendLog('━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
 
                     this.sendConnectionStatus();
@@ -1347,33 +1222,16 @@ class BotSession {
                             await this.sock.query({
                                 tag: 'iq',
                                 attrs: { to: '@s.whatsapp.net', type: 'set', xmlns: 'status' },
-                                content: [{ tag: 'status', attrs: {}, content: Buffer.from("I'M USING BEST BOT BL@CKN1TE-NXS V16", 'utf-8') }]
+                                content: [{ tag: 'status', attrs: {}, content: Buffer.from(`BL@CKN1TE-NXS ${APP_VERSION.toUpperCase()} · MAX PRO`, 'utf-8') }]
                             });
                             this.sendLog("✅ Bio updated", "success");
                         } catch (e) {}
                     }, 3000);
 
                     if (!this.lastConnectMessageTime || (Date.now() - this.lastConnectMessageTime > 60 * 60 * 1000)) {
-                        // WhatsApp-native quick-start card (interactive button payload via relayMessage).
-                        try {
-                            const bannerButtons = {
-                                text: `👋 *BL@CKN1TE-NXS V16 is connected*\n\n📱 +${botNumClean}\n${this.isPublic ? '🌍 Public mode' : '🔒 Private mode'}\n\nChoose an action or type ${this.currentPrefix}menu.`,
-                                footer: 'BL@CKN1TE-NXS',
-                                interactiveButtons: [
-                                    { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '📂 Open menu', id: 'btn_menu' }) },
-                                    { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '⚡ Ping', id: 'btn_ping' }) },
-                                    { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '👑 Owner', id: 'btn_owner' }) }
-                                ]
-                            };
-                            await this.sock.sendMessage(botNumber, {
-                                text: `👋 *BL@CKN1TE-NXS V16 is connected*\n\n📱 +${botNumClean}\n${this.isPublic ? '🌍 Public mode' : '🔒 Private mode'}\n\nType ${this.currentPrefix}menu to view all categories.`
-                            });
-                            await sendWhatsAppInteractiveMessage(this.sock, botNumber, bannerButtons, { prefix: this.currentPrefix });
-
-
-                        } catch (e) {
-                            this.sendLog(`Banner error: ${e.message}`, 'error');
-                        }
+                        await this.sock.sendMessage(botNumber, {
+                            text: `╭━━〔 *BL@CKN1TE-NXS* 〕━━━━━━━━╮\n│ *${APP_VERSION.toUpperCase()} · SESSION LINKED*\n│ ✅ *WHATSAPP SESSION READY*\n├──────────────────────────\n│ 📱 Account: +${botNumClean}\n│ 🔐 Mode: ${this.isPublic ? '🌍 PUBLIC' : 'PRIVATE'}\n│ 🔣 Prefixes: .  /  >\n│ ♾️ Connection supervisor: ACTIVE\n╰━━━━━━━━━━━━━━━━━━━━━━━━━━╯\n\n✨ Type *${this.currentPrefix}menu* for the logo menu.\n⚡ Quick status: *${this.currentPrefix}alive*  ·  Ping: *${this.currentPrefix}ping*`
+                        }).catch(() => {});
                         this.lastConnectMessageTime = Date.now();
                     }
                 }
@@ -1383,94 +1241,6 @@ class BotSession {
             this.isInitializing = false;
             this.sendLog(`Init hiccup: ${err.message}. Auto-retrying...`, 'error');
             setTimeout(() => this.forceReconnect(5000), 5000);
-        }
-    }
-
-    // ============================================================
-    // 💬 WHATSAPP MENU INTERACTION HANDLER
-    // ============================================================
-    async handleInteractiveResponse(from, msg, buttonId) {
-        const senderJid = msg.key?.participant || from;
-        const botJid = this.sock?.user?.id ? jidNormalizedUser(this.sock.user.id) : '';
-        const senderNumber = String(senderJid).split('@')[0].split(':')[0];
-        const botNumber = String(botJid).split('@')[0].split(':')[0];
-        const isMenuOwner = msg.key?.fromMe === true || (!!botNumber && senderNumber === botNumber);
-
-        // Keep forwarded/stale menu buttons from bypassing private-mode access rules.
-        if (!this.isPublic && !isMenuOwner) {
-            await this.sock.sendMessage(from, { text: '🔒 This bot is in private mode. Only the owner can use menu actions.' }, { quoted: msg });
-            return;
-        }
-
-        if (buttonId === 'btn_categories') {
-            await sendWhatsAppInteractiveMessage(this.sock, from, buildCategoryPicker(), { quoted: msg, prefix: this.currentPrefix });
-            return;
-        }
-
-        if (buttonId.startsWith('cat_')) {
-            const categoryId = buttonId.slice(4);
-            const categoryMessage = buildCategoryCommandList(categoryId);
-            if (!categoryMessage) {
-                await this.sock.sendMessage(from, { text: 'That category is unavailable. Type .menu to open the menu again.' }, { quoted: msg });
-                return;
-            }
-            await sendWhatsAppInteractiveMessage(this.sock, from, categoryMessage, { quoted: msg, prefix: this.currentPrefix });
-            return;
-        }
-
-        if (buttonId.startsWith('cmd_run:')) {
-            const commandName = buttonId.slice('cmd_run:'.length);
-            const categoryHasCommand = Object.values(MENU_CATEGORIES)
-                .some(category => category.commands.some(([command]) => command === commandName));
-            if (!categoryHasCommand) {
-                await this.sock.sendMessage(from, { text: 'That command is unavailable. Type .menu to browse available commands.' }, { quoted: msg });
-                return;
-            }
-            if (!isMenuOwner && !PUBLIC_MENU_COMMANDS.has(commandName)) {
-                await this.sock.sendMessage(from, { text: '🔐 That control needs owner/group-admin permission. Send the command normally so its permissions can be checked.' }, { quoted: msg });
-                return;
-            }
-            await this.sock.sendMessage(from, { text: `${this.currentPrefix}${commandName}` }, { quoted: msg });
-            return;
-        }
-
-        // Support button IDs from earlier menu versions.
-        if (buttonId.startsWith('cmd_')) {
-            const commandName = buttonId.slice(4);
-            if (!isMenuOwner && !PUBLIC_MENU_COMMANDS.has(commandName)) {
-                await this.sock.sendMessage(from, { text: '🔐 That control needs owner/group-admin permission. Send the command normally so its permissions can be checked.' }, { quoted: msg });
-                return;
-            }
-            await this.sock.sendMessage(from, { text: `${this.currentPrefix}${commandName}` }, { quoted: msg });
-            return;
-        }
-
-        switch (buttonId) {
-            case 'btn_menu':
-                await this.sock.sendMessage(from, { text: `${this.currentPrefix}menu` }, { quoted: msg });
-                break;
-            case 'btn_ping':
-            case 'btn_ping_again':
-                await this.sock.sendMessage(from, { text: `${this.currentPrefix}ping` }, { quoted: msg });
-                break;
-            case 'btn_alive':
-                await this.sock.sendMessage(from, { text: `${this.currentPrefix}alive` }, { quoted: msg });
-                break;
-            case 'btn_owner':
-                await this.sock.sendMessage(from, { text: `${this.currentPrefix}owner` }, { quoted: msg });
-                break;
-            case 'btn_owner_phones':
-                await this.safeReply(from, msg, { text: `👑 *OWNER NUMBERS* 👑\n\n1️⃣ +27 75 265 8738 🇿🇦\n2️⃣ +263 78 054 0231 🇿🇼\n3️⃣ +263 71 479 9483 🇿🇼 (Backup)\n4️⃣ +263 72 003 3054 🇿🇼 (New)\n\n_Tap to copy & chat._` });
-                break;
-            case 'btn_owner_emails':
-                await this.safeReply(from, msg, { text: `👑 *OWNER EMAILS* 👑\n\n📩 blackn1te.trihat@gmail.com\n📩 blackn1te.incisive.trihat@gmail.com\n📩 blackn1te@protonmail.com\n📩 blackn1te.trihathacker@gmail.com\n\n_Send an email for business inquiries._` });
-                break;
-            case 'btn_owner_website':
-                await this.safeReply(from, msg, { text: `👑 *OFFICIAL WEBSITE* 👑\n\n🔗 https://blackn1te-nxs-1.onrender.com\n\n_Visit for updates, tools, and premium access._` });
-                break;
-            default:
-                this.sendLog(`Unknown interactive response: ${buttonId}`, 'warning');
-                break;
         }
     }
 }
@@ -1882,11 +1652,53 @@ function startInfiniteSupervisor() {
 }
 
 // ============================================================
+// 🌐 MAX PRO APP HEALTH / KEEP-ALIVE
+// ============================================================
+let healthKeepAliveTimer = null;
+let healthCheckInProgress = false;
+let shutdownInProgress = false;
+
+function startHealthKeepAlive(port) {
+    const configuredUrl = process.env.RENDER_EXTERNAL_URL || process.env.APP_URL || process.env.PUBLIC_URL;
+    const baseUrl = String(configuredUrl || `http://127.0.0.1:${port}`).replace(/\/+$/, '');
+    const healthUrl = `${baseUrl}/health`;
+    const requestedInterval = Number(process.env.KEEPALIVE_INTERVAL_MS);
+    const intervalMs = Math.min(10 * 60 * 1000, Math.max(60 * 1000,
+        Number.isFinite(requestedInterval) && requestedInterval > 0 ? requestedInterval : 5 * 60 * 1000));
+
+    const pingHealth = async () => {
+        if (healthCheckInProgress || shutdownInProgress) return;
+        healthCheckInProgress = true;
+        try {
+            const response = await axios.get(healthUrl, {
+                timeout: 10000,
+                params: { _keepalive: Date.now() },
+                headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+            });
+            if (response.status >= 200 && response.status < 300) {
+                console.log(`🌐 [Max Pro Health] OK · ${response.status}`);
+            } else {
+                console.warn(`🌐 [Max Pro Health] Endpoint returned ${response.status}`);
+            }
+        } catch (error) {
+            console.warn(`🌐 [Max Pro Health] Check failed: ${error.message}`);
+        } finally {
+            healthCheckInProgress = false;
+        }
+    };
+
+    console.log(`🌐 [Max Pro Health] Target: ${healthUrl} · interval: ${Math.round(intervalMs / 60000)} min`);
+    void pingHealth();
+    healthKeepAliveTimer = setInterval(pingHealth, intervalMs);
+    healthKeepAliveTimer.unref?.();
+}
+
+// ============================================================
 // START
 // ============================================================
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-    console.log(`🚀 BL@CKN1TE-NXS V16 on port ${PORT}`);
+    console.log(`🚀 BL@CKN1TE-NXS ${APP_VERSION} on port ${PORT}`);
     console.log(`🌐 Panel: http://localhost:${PORT}`);
     console.log(`🔐 Login: /login.html`);
     console.log(`🎛️ Dashboard: /index.html`);
@@ -1894,16 +1706,12 @@ server.listen(PORT, () => {
     console.log(`🔣 Prefixes: .  /  >`);
     console.log(`♾️  INFINITE MODE: ENABLED`);
     console.log(`📖 Read Receipts: DEFAULT ON (toggle with .read on|off|default)`);
-    console.log(`💬 Menu: WhatsApp-native categories with quick actions`);
+    console.log(`🎨 Menu: ${APP_VERSION} professional logo + command center (8 categories)`);
 
     loadExistingSessions();
     startInfiniteSupervisor();
 
-    // Render anti-sleep ping
-    const APP_URL = process.env.RENDER_EXTERNAL_URL || process.env.APP_URL || `http://localhost:${PORT}`;
-    setInterval(async () => {
-        try { await axios.get(APP_URL + '/health', { timeout: 5000 }); console.log("♾️ Anti-Sleep ping ✅"); } catch (e) {}
-    }, 2 * 60 * 1000); // Ping every 2 minutes to prevent Render sleep
+    startHealthKeepAlive(PORT);
 });
 
 // ============================================================
@@ -1919,12 +1727,36 @@ process.on('unhandledRejection', (err) => {
     // Do not exit, keep the process alive
 });
 
-process.on('SIGTERM', () => { 
-    console.log('♾️ [SIGTERM] Ignored — staying alive'); 
-    // Render sends SIGTERM when sleeping, this prevents graceful shutdown if possible
-});
+function gracefulShutdown(signal) {
+    if (shutdownInProgress) return;
+    shutdownInProgress = true;
+    if (healthKeepAliveTimer) clearInterval(healthKeepAliveTimer);
+    console.log(`🛑 [${signal}] Closing cleanly for the host supervisor.`);
 
-process.on('SIGINT', () => {
-    console.log('♾️ [SIGINT] Ignored — staying alive');
-});
-h
+    const forceExitTimer = setTimeout(() => {
+        console.warn('🛑 Shutdown grace period ended; exiting cleanly.');
+        process.exit(0);
+    }, 12000);
+    forceExitTimer.unref();
+
+    try {
+        if (io && typeof io.close === 'function') {
+            io.close(() => {
+                clearTimeout(forceExitTimer);
+                process.exit(0);
+            });
+        } else {
+            server.close(() => {
+                clearTimeout(forceExitTimer);
+                process.exit(0);
+            });
+        }
+    } catch (error) {
+        console.warn('[Shutdown] Close error:', error.message);
+        clearTimeout(forceExitTimer);
+        process.exit(0);
+    }
+}
+
+process.once('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.once('SIGINT', () => gracefulShutdown('SIGINT'));
