@@ -1,12 +1,14 @@
 // ============================================================
 // index.js
-// BL@CKN1TE-NXS V16 — Entry Point
-// Simply boots server.js (which contains the full bot logic)
+// BL@CKN1TE-NXS 2.0 MAX PRO — Entry Point
+// Boots server.js, which contains the full bot logic.
 // ============================================================
 
+const APP_VERSION = '2.0 Max Pro';
+
 console.log('╔═══════════════════════════════════════════╗');
-console.log('║  ░▒▓█  BL@CKN1TE-NXS  •  V16  █▓▒░        ║');
-console.log('║  ⚡ Booting via index.js → server.js       ║');
+console.log(`║  ░▒▓█  BL@CKN1TE-NXS  •  ${APP_VERSION.toUpperCase()}  █▓▒░  ║`);
+console.log('║  ⚡ Starting index.js → server.js          ║');
 console.log('╚═══════════════════════════════════════════╝');
 
 // ============================================================
@@ -51,9 +53,7 @@ try {
 // ============================================================
 require('./server.js');
 
-// Keep process alive (server.js already listens, this is belt-and-suspenders)
+// Keep process alive (server.js already listens; this is belt-and-suspenders)
 process.stdin.resume();
 
-// ♾️ Never let the process die from stray signals
-process.on('SIGINT', () => console.log('♾️ [index.js] SIGINT ignored — staying online'));
-process.on('SIGTERM', () => console.log('♾️ [index.js] SIGTERM ignored — staying online'));
+// server.js owns graceful SIGINT/SIGTERM shutdown handling.
