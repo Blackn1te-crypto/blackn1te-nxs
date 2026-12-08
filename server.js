@@ -6,6 +6,7 @@ const fs = require('fs-extra');
 const path = require('path');
 const axios = require('axios');
 const os = require('os');
+const crypto = require('crypto');
 const archiver = require('archiver');
 const unzipper = require('unzipper');
 const multer = require('multer');
@@ -18,7 +19,10 @@ const majorVersion = parseInt(nodeVersion.replace('v', '').split('.')[0]);
 let isKatabump = false;
 let isRender = false;
 
-if (process.env.KATABUMP || process.env.KATABUMP_SERVER || majorVersion >= 26) {
+const katabumpFlag = ['1', 'true', 'yes', 'on'].includes(String(process.env.KATABUMP || '').trim().toLowerCase());
+const katabumpServerFlag = ['1', 'true', 'yes', 'on'].includes(String(process.env.KATABUMP_SERVER || '').trim().toLowerCase());
+
+if (katabumpFlag || katabumpServerFlag || majorVersion >= 26) {
     isKatabump = true;
     console.log(`✅ [HOST] Katabump Environment Detected (Node ${nodeVersion} - 26.x Core)`);
 } else if (process.env.RENDER || process.env.RENDER_EXTERNAL_URL) {
@@ -45,6 +49,7 @@ const {
 } = require('@whiskeysockets/baileys');
 const P = require('pino');
 const { OpenAI } = require('openai');
+const { Paynow } = require('paynow');
 
 const settings = require('./settings');
 
@@ -134,7 +139,9 @@ const commands = {
     online: safeRequire(path.join(CMD_DIR, 'online'), 'online'),
     incisiveTrihatTools: safeRequire(path.join(CMD_DIR, 'incisive-trihat-tools'), 'incisive-trihat-tools'),
     blackn1teWebsites: safeRequire(path.join(CMD_DIR, 'blackn1te-websites'), 'blackn1te-websites'),
-    settings: safeRequire(path.join(CMD_DIR, 'settings'), 'settings')
+    settings: safeRequire(path.join(CMD_DIR, 'settings'), 'settings'),
+    time: safeRequire(path.join(CMD_DIR, 'time'), 'time'),
+    uptime: safeRequire(path.join(CMD_DIR, 'uptime'), 'uptime')
 };
 
 // ============================================================
@@ -181,6 +188,166 @@ if (process.env.OPENAI_API_KEY) {
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname)));
+
+// ============================================================
+// ECOCASH CHECKOUT — Paynow mobile prompt + server-side polling
+// Merchant credentials, allowed price range, and currency are supplied through environment variables.
+// ============================================================
+const PAYMENT_DIR = path.join(os.homedir(), '.blackn1te-nxs-private');
+const PAYMENT_FILE = path.join(PAYMENT_DIR, 'ecocash-payments.json');
+const checkoutIpAttempts = new Map();
+const lastCheckoutByNumber = new Map();
+
+function paynowRange() {
+    const minimum = Number(process.env.PAYNOW_MIN_AMOUNT);
+    const maximum = Number(process.env.PAYNOW_MAX_AMOUNT);
+    if (!Number.isFinite(minimum) || !Number.isFinite(maximum) || minimum <= 0 || maximum < minimum) return null;
+    if (!Number.isInteger(minimum * 100) || !Number.isInteger(maximum * 100)) return null;
+    return { minimum, maximum };
+}
+
+function paynowCurrency() {
+    return String(process.env.PAYNOW_CURRENCY || '').trim().toUpperCase();
+}
+
+function paynowIsConfigured() {
+    return Boolean(process.env.PAYNOW_INTEGRATION_ID?.trim() &&
+        process.env.PAYNOW_INTEGRATION_KEY?.trim() && paynowRange() && paynowCurrency());
+}
+
+function readPaymentRecords() {
+    try {
+        const value = fs.readJsonSync(PAYMENT_FILE);
+        return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    } catch (_) { return {}; }
+}
+
+function writePaymentRecords(records) {
+    fs.ensureDirSync(PAYMENT_DIR);
+    fs.writeJsonSync(PAYMENT_FILE, records, { spaces: 2 });
+    try { fs.chmodSync(PAYMENT_FILE, 0o600); } catch (_) {}
+}
+
+function allowCheckoutAttempt(key, max, windowMs) {
+    const now = Date.now();
+    const recent = (checkoutIpAttempts.get(key) || []).filter(ts => now - ts < windowMs);
+    if (recent.length >= max) return false;
+    recent.push(now);
+    checkoutIpAttempts.set(key, recent);
+    return true;
+}
+
+function normalizeZimbabweMobile(value) {
+    const digits = String(value || '').replace(/\D/g, '');
+    if (/^2637\d{8}$/.test(digits)) return `0${digits.slice(3)}`;
+    if (/^07\d{8}$/.test(digits)) return digits;
+    if (/^7\d{8}$/.test(digits)) return `0${digits}`;
+    return null;
+}
+
+function createPaynowClient() {
+    return new Paynow(process.env.PAYNOW_INTEGRATION_ID, process.env.PAYNOW_INTEGRATION_KEY);
+}
+
+app.get('/api/payments/ecocash/config', (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const range = paynowRange();
+    res.json({
+        enabled: paynowIsConfigured(),
+        minimum: paynowIsConfigured() ? range.minimum : null,
+        maximum: paynowIsConfigured() ? range.maximum : null,
+        currency: paynowIsConfigured() ? paynowCurrency() : null
+    });
+});
+
+app.post('/api/payments/ecocash', async (req, res) => {
+    if (!paynowIsConfigured()) {
+        return res.status(503).json({ success: false, error: 'EcoCash checkout is not configured. Set Paynow merchant credentials, allowed price range, and merchant currency on the server.' });
+    }
+    const ipKey = String(req.ip || req.socket?.remoteAddress || 'unknown');
+    if (!allowCheckoutAttempt(ipKey, 5, 10 * 60 * 1000)) {
+        return res.status(429).json({ success: false, error: 'Too many checkout attempts. Please wait and try again.' });
+    }
+
+    const phone = normalizeZimbabweMobile(req.body?.phone);
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const range = paynowRange();
+    const amount = Number(req.body?.amount);
+    if (!phone) return res.status(400).json({ success: false, error: 'Enter a valid Zimbabwe EcoCash mobile number.' });
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ success: false, error: 'Enter a valid email address for the payment request.' });
+    }
+    if (!Number.isFinite(amount) || Math.abs(amount * 100 - Math.round(amount * 100)) > 1e-7 || amount < range.minimum || amount > range.maximum) {
+        return res.status(400).json({ success: false, error: `Choose an amount between ${range.minimum} and ${range.maximum} ${paynowCurrency()}.` });
+    }
+    const previousAttempt = lastCheckoutByNumber.get(phone) || 0;
+    if (Date.now() - previousAttempt < 90 * 1000) {
+        return res.status(429).json({ success: false, error: 'A recent payment prompt was already sent to this number. Please wait before retrying.' });
+    }
+    lastCheckoutByNumber.set(phone, Date.now());
+
+    const reference = `NXS-${Date.now()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+    try {
+        const paynow = createPaynowClient();
+        const payment = paynow.createPayment(reference, email);
+        payment.add('BL@CKN1TE-NXS premium access', amount);
+        const providerResponse = await paynow.sendMobile(payment, phone, 'ecocash');
+        if (!providerResponse?.success || !providerResponse?.pollUrl) {
+            return res.status(502).json({ success: false, error: String(providerResponse?.error || 'Paynow could not start the EcoCash payment. Please try again later.') });
+        }
+        const records = readPaymentRecords();
+        records[reference] = {
+            reference,
+            pollUrl: String(providerResponse.pollUrl),
+            amount,
+            currency: paynowCurrency(),
+            status: 'pending',
+            phoneMasked: `${phone.slice(0, 3)}******${phone.slice(-2)}`,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+        };
+        writePaymentRecords(records);
+        return res.status(201).json({
+            success: true, reference, amount, currency: paynowCurrency(),
+            instructions: String(providerResponse.instructions || 'Approve the EcoCash payment prompt on your phone.')
+        });
+    } catch (error) {
+        console.error('[PAYMENTS] EcoCash initiation failed:', error.message);
+        return res.status(502).json({ success: false, error: 'Could not start the EcoCash payment. Please try again later.' });
+    }
+});
+
+app.get('/api/payments/ecocash/:reference/status', async (req, res) => {
+    const reference = String(req.params.reference || '');
+    if (!/^NXS-\d{10,}-[A-F0-9]{8}$/.test(reference)) {
+        return res.status(400).json({ success: false, error: 'Invalid payment reference.' });
+    }
+    const records = readPaymentRecords();
+    const record = records[reference];
+    if (!record) return res.status(404).json({ success: false, error: 'Payment reference not found.' });
+    if (record.status === 'pending') {
+        if (!paynowIsConfigured()) return res.status(503).json({ success: false, error: 'Payment status cannot be checked until Paynow is configured.' });
+        try {
+            const providerStatus = await createPaynowClient().pollTransaction(record.pollUrl);
+            const isPaid = typeof providerStatus?.paid === 'function' && providerStatus.paid();
+            const providerLabel = String(providerStatus?.status || '').toLowerCase();
+            if (isPaid) record.status = 'paid';
+            else if (/cancel|fail|refund|dispute|expired/.test(providerLabel)) record.status = providerLabel;
+            record.updatedAt = new Date().toISOString();
+            records[reference] = record;
+            writePaymentRecords(records);
+        } catch (error) {
+            console.warn('[PAYMENTS] EcoCash status poll failed:', error.message);
+            return res.status(502).json({ success: false, error: 'Payment status is temporarily unavailable. Try again shortly.' });
+        }
+    }
+    res.set('Cache-Control', 'no-store');
+    return res.json({
+        success: true, reference, status: record.status,
+        verified: record.status === 'paid', amount: record.amount,
+        currency: record.currency, updatedAt: record.updatedAt
+    });
+});
 
 // ============================================================
 // ROUTES
@@ -391,7 +558,7 @@ function buildBeautifulMenu(session, botData, customName) {
                 ['play', '<song name>'], ['song', '<name|url>'], ['video', '<name|url>'],
                 ['ytmp4', '<url>'], ['dl', '<direct url>'], ['tiktok', '<url>'], ['insta', '<url>'],
                 ['facebook', '<url>'], ['gdrive', '<url>'], ['mf', '<url>'], ['apk', 'APK search'],
-                ['dp', 'profile picture'], ['vv', 'view-once media']
+                ['dp', 'profile picture']
             ]
         },
         {
@@ -403,6 +570,7 @@ function buildBeautifulMenu(session, botData, customName) {
         {
             icon: '🛠️', title: '04 · EVERYDAY UTILITIES', rows: [
                 ['weather', '<city>'], ['qr', '<text|url>'], ['shorten', '<url>'], ['calc', '<expression>'],
+                ['time', 'Harare local time'], ['uptime', 'bot process uptime'],
                 ['joke', 'random joke'], ['meme', 'random meme'], ['freehosting', 'hosting options']
             ]
         },
@@ -840,7 +1008,9 @@ class BotSession {
                         const isStatus = from === 'status@broadcast';
                         const sender = msg.key.participant || from;
 
-                        const messageContent = msg.message?.ephemeralMessage?.message || msg.message?.viewOnceMessage?.message || msg.message?.viewOnceMessageV2?.message || msg.message;
+                        const messageContent = msg.message?.ephemeralMessage?.message || msg.message;
+                        const isViewOnceMessage = Object.keys(messageContent || {}).some(key => key.startsWith('viewOnceMessage'));
+                        if (isViewOnceMessage) return;
                         if (!messageContent) return;
 
                         let type = Object.keys(messageContent)[0];
@@ -978,6 +1148,9 @@ class BotSession {
                                             break;
                                         }
 
+                                        case 'time': await commands.time(this.sock, from, msg); break;
+                                        case 'uptime': await commands.uptime(this.sock, from, msg); break;
+
                                         case 'alive': {
                                             await this.safeReply(from, msg, { text: `♾️ *BL@CKN1TE-NXS ${APP_VERSION.toUpperCase()}*\n\n🔗 WhatsApp link: *${this.isConnected ? 'CONNECTED' : 'RECONNECTING'}*\n🛡️ App health monitor: *${healthKeepAliveTimer ? 'RUNNING' : 'STARTING'}*\n♻️ Session supervisor: *${this.watchdogInterval ? 'ACTIVE' : 'STARTING'}*\n🧠 AI Memory: *${this.aiEnabled ? 'ON' : 'OFF'}*\n⌨️ Auto-Typing: *${this.autoTyping ? 'ON' : 'OFF'}*\n💬 Auto-Reply: *${this.autoRespond ? 'ON' : 'OFF'}*\n\n_Uptime: ${formatUptime(Math.floor(process.uptime()))}_` });
                                             break;
@@ -987,10 +1160,10 @@ class BotSession {
                                             try {
                                                 await this.sock.sendMessage(from, { 
                                                     image: { url: './owner_image.jpg' }, 
-                                                    caption: `👑 *OWNER & CONTACT INFO* 👑\n\n👤 *Name:* BL@CKN1TE\n🎩 *Alias:* The Incisive Tri-Hat Hacker\n\n📱 *NUMBERS:*\n1️⃣ +27 75 265 8738 🇿🇦\n2️⃣ +263 78 054 0231 🇿🇼\n3️⃣ +263 71 479 9483 🇿🇼 (Backup)\n\n📧 *EMAILS:*\n📩 blackn1te.trihat@gmail.com\n📩 blackn1te.incisive.trihat@gmail.com\n📩 blackn1te@protonmail.com\n\n🌐 *Site:* blackn1te-nxs-1.onrender.com\n\n_Do not spam the owner._` 
+                                                    caption: `👑 *OWNER & CONTACT INFO* 👑\n\n👤 *Name:* BL@CKN1TE\n🎩 *Alias:* The Incisive Tri-Hat Hacker\n\n📱 *NUMBERS:*\n1️⃣ +27 75 265 8738 🇿🇦\n2️⃣ +263 78 054 0231 🇿🇼\n3️⃣ +263 71 479 9483 🇿🇼 (Backup)\n4️⃣ +263 72 003 3054 🇿🇼 (New)\n\n📧 *EMAILS:*\n📩 blackn1te.trihat@gmail.com\n📩 blackn1te.incisive.trihat@gmail.com\n📩 blackn1te@protonmail.com\n\n🌐 *Site:* blackn1te-nxs-1.onrender.com\n\n_Do not spam the owner._` 
                                                 });
                                             } catch (e) {
-                                                await this.safeReply(from, msg, { text: '👑 *Owner:* BL@CKN1TE\n📱 *Numbers:* +27 75 265 8738 / +263 78 054 0231 / +263 71 479 9483\n📧 *Emails:* blackn1te.trihat@gmail.com, blackn1te.incisive.trihat@gmail.com, blackn1te@protonmail.com' });
+                                                await this.safeReply(from, msg, { text: '👑 *Owner:* BL@CKN1TE\n📱 *Numbers:* +27 75 265 8738 / +263 78 054 0231 / +263 71 479 9483 / +263 72 003 3054\n📧 *Emails:* blackn1te.trihat@gmail.com, blackn1te.incisive.trihat@gmail.com, blackn1te@protonmail.com' });
                                             }
                                             break;
                                         }
