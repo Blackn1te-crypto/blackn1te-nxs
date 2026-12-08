@@ -1,6 +1,7 @@
 <!-- ============================================================ -->
 <!--                 𝗕𝗟@𝗖𝗞𝗡𝟭𝗧𝗘-𝗡𝗫𝗦 — README                      -->
-<!--    All badges pull LIVE data from blackn1te-nxs.onrender  -->
+<!--    All badges pull LIVE data from blackn1te-nxs-1.onrender
+com-->
 <!-- ============================================================ -->
 
 <div align="center">
@@ -37,19 +38,19 @@
 
 <!-- ============ LIVE STATUS BADGES ============ -->
 
-<a href="https://blackn1te-nxs-v16.onrender.com">
-  <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fblackn1te-nxs-v16.onrender.com%2Fapi%2Fbadge&style=for-the-badge&labelColor=05070d" alt="Live Status" />
+<a href="https://blackn1te-nxs-1.onrender.com">
+  <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fblackn1te-nxs-1.onrender.com%2Fapi%2Fbadge&style=for-the-badge&labelColor=05070d" alt="Live Status" />
 </a>
 
-<a href="https://blackn1te-nxs-v16.onrender.com/health">
-  <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fblackn1te-nxs-v16.onrender.com%2Fapi%2Fbadge&query=%24.activeBots&label=ACTIVE%20BOTS&color=00ff80&style=for-the-badge&labelColor=05070d&logo=robotframework&logoColor=00ff80" alt="Active Bots" />
+<a href="https://blackn1te-nxs-1.onrender.com/health">
+  <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fblackn1te-nxs-1.onrender.com%2Fapi%2Fbadge&query=%24.activeBots&label=ACTIVE%20BOTS&color=00ff80&style=for-the-badge&labelColor=05070d&logo=robotframework&logoColor=00ff80" alt="Active Bots" />
 </a>
 
-<a href="https://blackn1te-nxs-v16.onrender.com/health">
+<a href="https://blackn1te-nxs-1.onrender.com/health">
   <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fblackn1te-nxs-v16.onrender.com%2Fapi%2Fbadge&query=%24.sessions&label=SESSIONS&color=06b6d4&style=for-the-badge&labelColor=05070d&logo=whatsapp&logoColor=06b6d4" alt="Sessions" />
 </a>
 
-<a href="https://blackn1te-nxs-v16.onrender.com/health">
+<a href="https://blackn1te-nxs-1.onrender.com/health">
   <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fblackn1te-nxs-v16.onrender.com%2Fapi%2Fbadge&query=%24.uptimeHuman&label=UPTIME&color=7c3aed&style=for-the-badge&labelColor=05070d&logo=clockify&logoColor=7c3aed" alt="Uptime" />
 </a>
 
@@ -71,10 +72,10 @@
 <br />
 <br />
 
-<a href="https://blackn1te-nxs-v16.onrender.com">
+<a href="https://blackn1te-nxs-1.onrender.com">
   <img src="https://img.shields.io/badge/🌐_LIVE_DASHBOARD-OPEN-00ff80?style=for-the-badge&labelColor=05070d" alt="Dashboard" />
 </a>
-<a href="https://blackn1te-nxs-v16.onrender.com/health">
+<a href="https://blackn1te-nxs-1.onrender.com/health">
   <img src="https://img.shields.io/badge/📊_HEALTH_ENDPOINT-CHECK-06b6d4?style=for-the-badge&labelColor=05070d" alt="Health" />
 </a>
 <a href="https://wa.me/263720033054">
@@ -92,7 +93,7 @@
 
 ## 🌐 Live Site
 
-**Production URL:** [`https://blackn1te-nxs-v16.onrender.com`](https://blackn1te-nxs-v16.onrender.com)
+**Production URL:** [`https://blackn1te-nxs-1.onrender.com`](https://blackn1te-nxs-1.onrender.com)
 
 ---
 
