@@ -1204,6 +1204,30 @@
         .setting-row label { color: var(--text); }
         .setting-input { background: var(--input-bg); color: var(--text); border-color: var(--border); }
         .theme-opt { background: var(--input-bg); }
+        /* Larger, touch-friendly dashboard labels, captions, and controls. */
+        body { font-size: 16px; line-height: 1.6; }
+        .stat-info p, .brand-sub, .nav-status, .lbl, .hint, .panel-header h5,
+        .health-card p, .plan-card p, .plan-card li, .health-meta, .billing-note,
+        .service-pill, .plan-badge, .drawer-item, .poll-option, .nexus-modal-body,
+        .footer-sub { font-size: max(0.9rem, 14px); line-height: 1.5; letter-spacing: normal; }
+        .panel-header h5, .lbl { font-weight: 750; }
+        .btn, .btn-sm, .btn-ghost, .theme-quick-toggle, button {
+            min-height: 46px; font-size: 1rem; line-height: 1.25;
+        }
+        .btn, .btn-sm { padding: 12px 16px; }
+        .btn-sm { font-size: 0.95rem; }
+        .ecocash-checkout-form { display: grid; gap: 10px; margin: 18px 0; }
+        .ecocash-checkout-form label { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+        .ecocash-checkout-form input {
+            min-height: 48px; width: 100%; padding: 12px 14px; border-radius: 10px;
+            border: 1px solid var(--border); background: var(--input-bg); color: var(--text);
+            font: 1rem Inter, sans-serif;
+        }
+        #ecoCashCheckoutStatus { font-size: 1rem; line-height: 1.55; overflow-wrap: anywhere; }
+        @media (max-width: 640px) {
+            .btn, .btn-sm, .btn-ghost, .theme-quick-toggle, button { min-height: 48px; }
+            .stat-info p, .health-card p, .plan-card p, .plan-card li, .billing-note { font-size: 0.95rem; }
+        }
         @media (max-width: 850px) {
             .health-grid, .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .version-pill { display: none; }
@@ -1381,9 +1405,9 @@
                 <div class="plans-heading"><div><h3 style="font-size:1rem;">Choose your access level</h3><p>Start free. Premium access is only granted after verified payment.</p></div><span class="plan-badge">ECOCASH AVAILABLE BY CONTACT</span></div>
                 <div class="plan-grid" style="margin-top:16px;">
                     <article class="plan-card free"><span class="plan-badge">FREE START</span><strong class="plan-price">First 5 days</strong><p>Try the control panel and core WhatsApp bot tools before deciding whether to extend.</p><ul><li><i class="fas fa-check"></i> Pair using a WhatsApp code</li><li><i class="fas fa-check"></i> Basic bot controls and status</li><li><i class="fas fa-check"></i> Live health and session monitoring</li></ul></article>
-                    <article class="plan-card premium"><span class="plan-badge"><i class="fas fa-crown"></i> MAX PRO PREMIUM</span><strong class="plan-price">Extended access</strong><p>Premium is intended for connections beyond the initial 5-day free period.</p><ul><li><i class="fas fa-check"></i> Continue service beyond day 5</li><li><i class="fas fa-check"></i> Premium command bundle and priority support</li><li><i class="fas fa-check"></i> Premium status after server-side verification</li></ul><div class="billing-actions"><button class="btn btn-primary btn-sm" id="ecocashInfoBtn" type="button"><i class="fas fa-mobile-screen-button"></i> EcoCash payment info</button><a class="btn btn-sm" style="background:rgba(110,123,242,.15);color:var(--text);text-decoration:none;" href="https://wa.me/263780540231?text=Hello%2C%20I%27d%20like%20Max%20Pro%20Premium%20payment%20instructions." target="_blank" rel="noopener noreferrer"><i class="fas fa-message"></i> Contact billing</a></div></article>
+                    <article class="plan-card premium"><span class="plan-badge"><i class="fas fa-crown"></i> MAX PRO PREMIUM</span><strong class="plan-price">US$5–US$15</strong><p>Premium is intended for connections beyond the initial 5-day free period. Choose an amount in the displayed range at checkout.</p><ul><li><i class="fas fa-check"></i> Continue service beyond day 5</li><li><i class="fas fa-check"></i> Premium command bundle and priority support</li><li><i class="fas fa-check"></i> Premium status after server-side verification</li></ul><div class="billing-actions"><button class="btn btn-primary btn-sm" id="ecocashInfoBtn" type="button"><i class="fas fa-mobile-screen-button"></i> Start EcoCash checkout</button><a class="btn btn-sm" style="background:rgba(110,123,242,.15);color:var(--text);text-decoration:none;" href="https://wa.me/263780540231?text=Hello%2C%20I%27d%20like%20Max%20Pro%20Premium%20payment%20instructions." target="_blank" rel="noopener noreferrer"><i class="fas fa-message"></i> Contact billing</a></div></article>
                 </div>
-                <div class="billing-note"><strong>Payment verification:</strong> the current server has no EcoCash checkout or paid-entitlement endpoint. Manual EcoCash inquiries go to <strong>+263 780 540 231</strong>; payment must be confirmed by the owner. The five-day trial timer and premium entitlement enforcement are not active until the server-side billing integration is configured. This page will not mark an account as paid or unlock Premium from a client-side receipt.</div>
+                <div class="billing-note"><strong>Payment verification:</strong> Checkout requires your Paynow merchant credentials and a server-configured amount range of US$5–US$15. The server checks payment status with Paynow; this dashboard does not unlock Premium or activate an account automatically.</div>
             </div>
         </section>
 
@@ -2404,12 +2428,93 @@
 
             function openEcoCashInfo() {
                 const html = `
-                    <h3>EcoCash payment information</h3>
-                    <p>Payment contact supplied for this service: <strong>+263 780 540 231</strong>.</p>
-                    <p>Ask the owner for the current amount and reference before sending money. This dashboard currently supports manual payment inquiries only; it has no live EcoCash checkout, payment-status API or server-verified entitlement.</p>
-                    <div class="billing-note"><strong>Important:</strong> a screenshot, browser setting or local storage value cannot unlock Premium. Access should be granted only after the server verifies a successful transaction.</div>
-                    <div class="billing-actions"><button class="btn btn-primary btn-sm" type="button" onclick="copyEcoCashNumber()"><i class="fas fa-copy"></i> Copy number</button><a class="btn btn-sm" style="background:rgba(110,123,242,.15);color:var(--text);text-decoration:none;" href="https://wa.me/263780540231?text=Hello%2C%20please%20send%20me%20the%20current%20EcoCash%20payment%20instructions%20for%20Max%20Pro." target="_blank" rel="noopener noreferrer"><i class="fas fa-message"></i> Request instructions</a></div>`;
-                openNexusModal('ECOCASH · MANUAL INQUIRY', html);
+                    <h3>EcoCash checkout</h3>
+                    <p>Paynow will send an EcoCash approval prompt to your phone. You must approve it with your own EcoCash PIN.</p>
+                    <p id="ecoCashPrice" role="status">Checking checkout availability…</p>
+                    <form id="ecocashCheckoutForm" class="ecocash-checkout-form">
+                        <label for="ecocashAmount">Payment amount (USD)</label>
+                        <input id="ecocashAmount" type="number" inputmode="decimal" min="5" max="15" step="0.01" value="5.00" required>
+                        <label for="ecocashPhone">EcoCash mobile number</label>
+                        <input id="ecocashPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+263 7X XXX XXXX" required>
+                        <label for="ecocashEmail">Email for the payment reference</label>
+                        <input id="ecocashEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+                        <button class="btn btn-primary" type="submit"><i class="fas fa-mobile-screen-button"></i> Send EcoCash prompt</button>
+                    </form>
+                    <p id="ecoCashCheckoutStatus" role="status" aria-live="polite"></p>
+                    <div class="billing-note"><strong>Payment verification:</strong> the server confirms payment with Paynow. A successful payment does not automatically unlock Premium; account entitlements are not wired into this bot.</div>`;
+                openNexusModal('ECOCASH · SECURE CHECKOUT', html);
+
+                const form = document.getElementById('ecocashCheckoutForm');
+                const price = document.getElementById('ecoCashPrice');
+                const status = document.getElementById('ecoCashCheckoutStatus');
+                fetch('/api/payments/ecocash/config', { cache: 'no-store' })
+                    .then(response => response.json())
+                    .then(config => {
+                        if (config.enabled) {
+                            price.textContent = `Choose an amount from ${config.minimum} to ${config.maximum} ${config.currency}.`;
+                            const amountField = document.getElementById('ecocashAmount');
+                            amountField.min = config.minimum;
+                            amountField.max = config.maximum;
+                            amountField.value = Number(config.minimum).toFixed(2);
+                            amountField.setAttribute('aria-label', `Payment amount from ${config.minimum} to ${config.maximum} ${config.currency}`);
+                        } else {
+                            price.textContent = 'Checkout is not enabled yet. The server owner must configure Paynow merchant credentials, PAYNOW_MIN_AMOUNT, PAYNOW_MAX_AMOUNT, and PAYNOW_CURRENCY.';
+                            form.querySelector('button[type="submit"]').disabled = true;
+                        }
+                    })
+                    .catch(() => {
+                        price.textContent = 'Checkout availability could not be checked. Try again later.';
+                        form.querySelector('button[type="submit"]').disabled = true;
+                    });
+
+                form.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+                    const submit = form.querySelector('button[type="submit"]');
+                    submit.disabled = true;
+                    status.textContent = 'Starting payment request…';
+                    try {
+                        const response = await fetch('/api/payments/ecocash', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                amount: Number(document.getElementById('ecocashAmount').value),
+                                phone: document.getElementById('ecocashPhone').value,
+                                email: document.getElementById('ecocashEmail').value
+                            })
+                        });
+                        const result = await response.json();
+                        if (!response.ok || !result.success) throw new Error(result.error || 'Payment could not be started.');
+                        status.textContent = `${result.instructions} Reference: ${result.reference}. Waiting for Paynow confirmation…`;
+                        pollEcoCashPayment(result.reference, status);
+                    } catch (error) {
+                        status.textContent = error.message || 'Payment could not be started.';
+                        submit.disabled = false;
+                    }
+                });
+            }
+
+            async function pollEcoCashPayment(reference, statusElement) {
+                for (let attempt = 0; attempt < 36; attempt++) {
+                    await new Promise(resolve => setTimeout(resolve, 5000));
+                    if (!statusElement.isConnected) return;
+                    try {
+                        const response = await fetch(`/api/payments/ecocash/${encodeURIComponent(reference)}/status`, { cache: 'no-store' });
+                        const result = await response.json();
+                        if (!response.ok) throw new Error(result.error || 'Status check failed.');
+                        if (result.status === 'paid' && result.verified) {
+                            statusElement.textContent = `Payment confirmed by Paynow for reference ${reference}. Premium access is not automatically activated.`;
+                            showToast('EcoCash payment confirmed by Paynow.', 'success', 5000);
+                            return;
+                        }
+                        if (['cancelled', 'failed', 'refunded', 'expired'].includes(result.status)) {
+                            statusElement.textContent = `Payment status: ${result.status}. Reference: ${reference}.`;
+                            return;
+                        }
+                    } catch (_) {
+                        // Retry transient provider polling errors during this checkout window.
+                    }
+                }
+                if (statusElement.isConnected) statusElement.textContent = `No final confirmation yet. Keep the reference ${reference} and check again later.`;
             }
             window.copyEcoCashNumber = function() {
                 const number = '+263 780 540 231';
